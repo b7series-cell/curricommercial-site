@@ -133,6 +133,7 @@ export type Agent = {
   name: string;
   role: string;
   phone?: string;
+  photo: string;
   bio: string[];
 };
 
@@ -141,6 +142,7 @@ export const agents: Agent[] = [
     slug: 'john-curri',
     name: 'John Curri',
     role: 'CEO / Owner',
+    photo: '/img/john-curri.jpg',
     bio: [
       'John Curri is CEO/Owner of Curri Commercial, a division of Curri Properties, a Brevard County top-producing Realtor, and Property Manager of Rent in Brevard, a subsidiary of Curri Properties.',
       'In 1998 John started a cell phone repair and accessory business that grew to 156 stores in 38 states within 4.5 years. After selling it in 2003 he began buying and selling residential properties, then opened Rent in Brevard to serve investment clients buying single and multi-family properties.',
@@ -151,6 +153,7 @@ export const agents: Agent[] = [
     slug: 'gene-artusa',
     name: 'Gene Artusa',
     role: 'Senior Associate',
+    photo: '/img/gene-artusa.jpg',
     phone: '321-720-5053',
     bio: [
       'Gene Artusa is originally from the Hudson Valley region of New York, where he owned and operated a large facilities maintenance business employing 500 people in 3 states for over 25 years.',
@@ -162,6 +165,7 @@ export const agents: Agent[] = [
     slug: 'david-zima',
     name: 'David Zima',
     role: 'Real Estate Advisor',
+    photo: '/img/david-zima.jpg',
     bio: [
       'David Zima is a residential and commercial real estate advisor with Curri Properties, drawing on years of business and technology experience across healthcare, financial services, real estate development, hospitality and restaurant groups.',
       'He looks at each transaction as part of a bigger picture: how it affects financial outcomes, business goals and long-term plans. Based in Melbourne Beach, David is committed to a long-term, value-first approach.',

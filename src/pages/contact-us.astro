@@ -14,7 +14,7 @@ const a = business.address;
         <h2>Contact info</h2>
         <p>{a.street}<br />{a.city}, {a.state} {a.zip}</p>
         <p><a href={business.phoneHref}>{business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
-        <div class="placeholder">Map</div>
+        <iframe class="map" title="Map to our office" src={`https://maps.google.com/maps?q=${encodeURIComponent(`${a.street}, ${a.city}, ${a.state} ${a.zip}`)}&z=15&output=embed`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <ContactForm />
     </div>
@@ -22,6 +22,7 @@ const a = business.address;
 </Base>
 
 <style>
+  .map { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius); }
   .split { display: grid; gap: var(--gap); grid-template-columns: 1fr 1.3fr; align-items: start; }
   @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
 </style>
