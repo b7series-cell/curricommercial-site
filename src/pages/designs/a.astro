@@ -1,0 +1,221 @@
+---
+// Direction A: Editorial. Warm paper, serif display type, quiet confidence.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import DesignShell from '../../layouts/DesignShell.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import { business, cities, idx, idxUrl, businessesForSaleUrl } from '../../data/site';
+
+const services = [
+  { n: '01', title: 'Sales', text: 'Positioning, pricing and negotiating for buyers and sellers of commercial property.', href: '/sales/' },
+  { n: '02', title: 'Leasing', text: 'Tenant and landlord representation, from first walkthrough to signed lease.', href: '/leasing/' },
+  { n: '03', title: 'Property management', text: 'Lease administration, maintenance and reporting for Brevard owners.', href: '/commercial-property-management/' },
+  { n: '04', title: 'Investment & consulting', text: 'Market analysis and strategy for investors, lenders and developers.', href: '/other-services/' },
+  { n: '05', title: 'Business sales', text: 'Valuing, marketing and selling operating businesses.', href: businessesForSaleUrl },
+];
+const quick = [
+  { label: 'For sale', href: '/properties-for-sale/' },
+  { label: 'For lease', href: '/properties-for-lease/' },
+  { label: 'Land', href: '/lots-and-land-for-sale/' },
+  { label: 'Businesses', href: businessesForSaleUrl },
+];
+---
+
+<DesignShell title="A · Editorial">
+  <div class="a">
+    <header class="top wrap">
+      <a class="mark" href="/designs/a/"><img src="/img/cc-logo-clear-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+      <nav aria-label="Main">
+        <a href="/properties-for-sale/">Properties</a>
+        <a href="/sales/">Services</a>
+        <a href="/about-us/">About</a>
+        <a href="/contact-us/">Contact</a>
+      </nav>
+      <a class="phone" href={business.phoneHref}>{business.phone}</a>
+    </header>
+
+    <section class="hero wrap">
+      <p class="kicker" data-reveal>Brevard County commercial real estate · Est. 2003</p>
+      <h1 data-reveal>Commercial property on the Space Coast, <em>built on partnership.</em></h1>
+      <div class="hero-foot" data-reveal>
+        <p>Sales, leasing, investment and property management from a local team that has spent two decades learning every corridor between Cape Canaveral and Grant-Valkaria.</p>
+        <ul class="quick">
+          {quick.map((q) => <li><a href={q.href}>{q.label}<span aria-hidden="true">→</span></a></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <figure class="photo" data-reveal>
+      <img src="/img/about-us-commercial-real-estate.jpg" alt="Modern glass office building at dusk" width="1920" height="500" />
+    </figure>
+
+    <section class="facts wrap">
+      <div data-reveal><strong>$400M+</strong><span>in assets under management</span></div>
+      <div data-reveal><strong>50+ yrs</strong><span>combined team experience</span></div>
+      <div data-reveal><strong>19</strong><span>Brevard communities served</span></div>
+      <div data-reveal><strong>Realty World</strong><span>global buyer network</span></div>
+    </section>
+
+    <section class="listings wrap">
+      <div class="head">
+        <h2>Available now</h2>
+        <p><a href={idxUrl('/i/commercial-for-sale')}>All for sale</a> · <a href={idxUrl('/i/commercial-for-lease')}>All for lease</a></p>
+      </div>
+      <div class="idx-cards" data-max="3">
+        <IdxWidget id={idx.widgets.saleShowcase} label="Featured properties for sale" />
+      </div>
+    </section>
+
+    <section class="services wrap">
+      <h2>What we do</h2>
+      <ol>
+        {services.map((s) => (
+          <li data-reveal>
+            <a href={s.href}>
+              <span class="n">{s.n}</span>
+              <span class="t">{s.title}</span>
+              <span class="d">{s.text}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="team">
+      <div class="wrap team-grid">
+        <div class="team-copy" data-reveal>
+          <p class="kicker light">The people</p>
+          <h2>Boutique service from people who live here.</h2>
+          <p>John Curri built Curri Properties in 2003 and formed Curri Commercial in 2020 to give commercial clients a dedicated team. Gene Artusa and David Zima bring decades of business ownership to every deal.</p>
+          <a class="link-light" href="/real-estate-advisors/">Meet the team →</a>
+        </div>
+        <img class="team-photo" src="/img/GJD-Team-Photo1-1536x760.png" alt="Gene Artusa, John Curri and David Zima" width="1536" height="760" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="areas wrap">
+      <h2>Where we work</h2>
+      <ul>
+        {cities.map((c) => <li><a href={`/${c.slug}-commercial-real-estate/`}>{c.name}</a></li>)}
+      </ul>
+    </section>
+
+    <section class="close wrap" data-reveal>
+      <h2>Thinking of selling or leasing <em>your</em> property?</h2>
+      <p>Start with a free appraisal from someone who knows the block.</p>
+      <a class="btn" href="/list-with-curri-commercial/">Request a free appraisal</a>
+    </section>
+
+    <footer class="foot wrap">
+      <span class="mark small"><img src="/img/cc-logo-full-clear-900.png" alt="Realty World Curri Commercial: Building Value in Partnership" width="900" height="469" loading="lazy" /></span>
+      <span>{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}</span>
+      <a href={`mailto:${business.email}`}>{business.email}</a>
+      <span>A division of Curri Properties · Realty World</span>
+    </footer>
+  </div>
+</DesignShell>
+
+<style>
+  .a {
+    --paper: #f6f2ea; --ink: #14202e; --navy: #0b3a6b; --muted: #5f6670; --rule: #d9d1c3; --brass: #9a7b4f;
+    --serif: 'Fraunces Variable', Georgia, serif; --sans: 'Inter Variable', system-ui, sans-serif;
+    background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; padding-bottom: 80px;
+  }
+  .a :global(body) { margin: 0; }
+  .wrap { width: min(100% - 48px, 1200px); margin-inline: auto; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; margin: 0; color: var(--ink); }
+  em { font-style: italic; color: var(--navy); }
+  a { color: inherit; }
+
+  .top { display: flex; align-items: center; gap: 2rem; padding-block: 28px; border-bottom: 1px solid var(--rule); }
+  .mark { display: inline-flex; flex-direction: column; text-decoration: none; line-height: 1; }
+  .mark-curri { font-family: var(--serif); font-style: italic; font-size: 30px; color: var(--navy); font-variation-settings: 'SOFT' 100; }
+  .mark-sub { font-size: 10px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .top nav { display: flex; gap: 1.75rem; margin-left: auto; }
+  .top nav a, .phone { text-decoration: none; font-size: 15px; }
+  .top nav a:hover { color: var(--navy); }
+  .phone { padding: 10px 18px; border: 1px solid var(--ink); border-radius: 999px; }
+  .phone:hover { background: var(--ink); color: var(--paper); }
+
+  .hero { padding-block: clamp(56px, 9vw, 120px) 56px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.16em; font-size: 12px; color: var(--brass); margin: 0 0 28px; }
+  .kicker.light { color: #d4b98d; }
+  h1 { font-size: clamp(44px, 7.2vw, 104px); line-height: 0.98; max-width: 13ch; font-variation-settings: 'opsz' 144; }
+  .hero-foot { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; margin-top: 56px; align-items: end; }
+  .hero-foot p { margin: 0; color: var(--muted); max-width: 46ch; font-size: 18px; }
+  .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+  .quick li { border-bottom: 1px solid var(--rule); }
+  .quick li:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .quick a { display: flex; justify-content: space-between; padding: 16px 14px; text-decoration: none; font-family: var(--serif); font-size: 22px; }
+  .quick a:hover { background: #efe8db; color: var(--navy); }
+
+  .photo { margin: 0; }
+  .photo img { width: 100%; height: clamp(260px, 38vw, 520px); object-fit: cover; display: block; }
+
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); }
+  .facts div { padding: 36px 20px 36px 0; display: grid; gap: 6px; }
+  .facts div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .facts strong { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); color: var(--navy); line-height: 1; }
+  .facts span { color: var(--muted); font-size: 14px; }
+
+  .listings { padding-block: 96px 40px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 36px; flex-wrap: wrap; }
+  h2 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.02; }
+  .head p { margin: 0; color: var(--muted); }
+  .head a { color: var(--navy); }
+  .listings .idx-cards { --idx-radius: 2px; --idx-bg: #fffdf8; --idx-line: var(--rule); --idx-accent: var(--ink); --idx-ink: var(--ink); }
+
+  .services { padding-block: 80px; }
+  .services ol { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .services li { border-bottom: 1px solid var(--rule); }
+  .services a { display: grid; grid-template-columns: 60px 1fr 1.3fr 30px; gap: 24px; align-items: baseline; padding: 26px 4px; text-decoration: none; transition: background 0.2s, padding 0.2s; }
+  .services a:hover { background: #efe8db; padding-inline: 16px; }
+  .n { color: var(--brass); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .t { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 34px); }
+  .d { color: var(--muted); }
+  .arrow { color: var(--navy); font-size: 22px; }
+
+  .team { background: var(--navy); color: #e9eef5; margin-top: 40px; overflow: hidden; }
+  .team-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: end; padding-top: 88px; }
+  .team-copy { padding-bottom: 88px; }
+  .team h2 { color: #fff; font-size: clamp(32px, 3.8vw, 52px); }
+  .team-copy p { color: #c6d2e2; max-width: 46ch; margin: 22px 0 28px; }
+  .link-light { color: #fff; font-weight: 500; }
+  .team-photo { width: 100%; height: auto; display: block; }
+
+  .areas { padding-block: 96px 40px; }
+  .areas ul { list-style: none; padding: 0; margin: 36px 0 0; columns: 4 200px; column-gap: 24px; }
+  .areas li { break-inside: avoid; border-bottom: 1px solid var(--rule); }
+  .areas a { display: block; padding: 12px 0; text-decoration: none; font-family: var(--serif); font-size: 20px; }
+  .areas a:hover { color: var(--navy); font-style: italic; }
+
+  .close { text-align: center; padding-block: 96px; }
+  .close h2 { max-width: 18ch; margin-inline: auto; }
+  .close p { color: var(--muted); margin: 18px 0 32px; }
+  .btn { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; padding: 16px 30px; border-radius: 999px; font-weight: 500; }
+  .btn:hover { background: var(--navy); }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; border-top: 1px solid var(--ink); padding-block: 32px; font-size: 14px; color: var(--muted); }
+  .mark img { height: 66px; width: auto; display: block; }
+  .mark.small img { height: 84px; }
+
+  [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  [data-reveal]:global(.is-in) { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .top nav { display: none; }
+    .phone { margin-left: auto; }
+    .hero-foot, .team-grid { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .services a { grid-template-columns: 40px 1fr 24px; }
+    .d { grid-column: 2; }
+    .team-copy { padding-bottom: 0; }
+  }
+</style>
+
+<style is:global>
+  body { margin: 0; }
+</style>

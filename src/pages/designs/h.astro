@@ -1,0 +1,306 @@
+---
+// Direction H: Coast map. A stylized Brevard coastline where town pins drop in one by one,
+// waves roll in the Atlantic and a rocket lifts off from the Cape every few seconds.
+import '@fontsource-variable/manrope';
+import DesignShell from '../../layouts/DesignShell.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import { business, cities, idx, idxUrl, businessesForSaleUrl } from '../../data/site';
+
+// Schematic positions on a 600x700 map (north up, not to scale). side: label to the left (l) or right (r).
+const pins: Record<string, [number, number, 'l' | 'r']> = {
+  'cape-canaveral': [492, 150, 'r'],
+  'merritt-island': [372, 205, 'r'],
+  'cocoa': [292, 222, 'l'],
+  'cocoa-beach': [474, 236, 'r'],
+  'rockledge': [290, 266, 'l'],
+  'viera': [214, 316, 'l'],
+  'south-patrick-shores': [462, 314, 'r'],
+  'suntree': [250, 350, 'l'],
+  'satellite-beach': [456, 360, 'r'],
+  'palm-shores': [292, 386, 'l'],
+  'indian-harbour-beach': [451, 402, 'r'],
+  'melbourne': [298, 452, 'l'],
+  'indialantic': [445, 448, 'r'],
+  'west-melbourne': [222, 478, 'l'],
+  'melbourne-beach': [440, 494, 'r'],
+  'palm-bay': [250, 560, 'l'],
+  'malabar': [300, 604, 'l'],
+  'grant-valkaria': [298, 652, 'l'],
+};
+const towns = cities.filter((c) => pins[c.slug]);
+const services = [
+  { t: 'Sales', d: 'Buyer and seller representation across the county.', h: '/sales/' },
+  { t: 'Leasing', d: 'Office, retail, industrial and flex, mainland to beachside.', h: '/leasing/' },
+  { t: 'Property management', d: '$400M+ in assets looked after by a local team.', h: '/commercial-property-management/' },
+  { t: 'Investment consulting', d: 'Analysis and strategy for owners and buyers.', h: '/other-services/' },
+];
+---
+
+<DesignShell title="H · Coast map">
+  <div class="h">
+    <header class="top">
+      <a href="/designs/h/" class="logo"><img src="/img/cc-logo-clear-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+      <nav aria-label="Main">
+        <a href="/properties-for-sale/">Buy</a>
+        <a href="/properties-for-lease/">Lease</a>
+        <a href="/list-with-curri-commercial/">Sell</a>
+        <a href="/about-us/">About</a>
+        <a href="/contact-us/">Contact</a>
+      </nav>
+      <a class="btn sm" href={business.phoneHref}>{business.phone}</a>
+    </header>
+
+    <section class="hero">
+      <div class="copy">
+        <p class="kicker anim" style="--d:0.1s">Brevard County · Florida's Space Coast</p>
+        <h1 class="anim" style="--d:0.2s">From the Cape to Grant&#8209;Valkaria, <em>we know the ground.</em></h1>
+        <p class="lede anim" style="--d:0.35s">Commercial sales, leasing and property management in 18 Space Coast communities, from our office in Satellite Beach.</p>
+        <div class="actions anim" style="--d:0.5s">
+          <a class="btn" href={idxUrl('/idx/results/listings')}>Search the map</a>
+          <a class="btn ghost" href="/list-with-curri-commercial/">List a property</a>
+        </div>
+        <ul class="town-list anim" style="--d:0.65s" aria-label="Towns we serve">
+          {towns.map((c) => <li><a href={`/${c.slug}-commercial-real-estate/`} data-town={c.slug}>{c.name}</a></li>)}
+        </ul>
+      </div>
+
+      <figure class="map">
+        <svg viewBox="0 0 600 700" role="img" aria-label="Map of the Brevard County coast with the towns Curri Commercial serves">
+          <defs>
+            <linearGradient id="sea" x1="0" x2="1">
+              <stop offset="0" stop-color="#bfe3fb" />
+              <stop offset="1" stop-color="#7cc4f2" />
+            </linearGradient>
+            <linearGradient id="trail" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" />
+              <stop offset="1" stop-color="#fff" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="700" fill="url(#sea)" />
+          <!-- Atlantic waves -->
+          <g class="waves">
+            {[90, 210, 330, 450, 570, 650].map((y, i) => <path style={`--w:${i}`} d={`M520 ${y}q10 -8 20 0t20 0t20 0t20 0`} />)}
+          </g>
+          <!-- mainland -->
+          <path class="land" d="M0 0H322C314 90 300 170 308 240C316 310 300 380 314 450C326 520 314 600 330 700H0Z" />
+          <!-- Merritt Island -->
+          <path class="land" d="M344 70C388 76 412 132 406 196C402 252 384 292 360 306C346 246 336 152 344 70Z" />
+          <!-- barrier island with the Cape -->
+          <path class="land sand" d="M440 30C462 80 512 112 512 150C512 182 482 196 474 236C466 300 456 380 448 460C442 540 434 620 430 700H414C418 620 424 540 430 460C436 380 444 300 452 236C458 190 470 160 446 110C436 80 432 50 432 30Z" />
+          <text class="water-lbl" x="338" y="430" transform="rotate(-86 338 430)">INDIAN RIVER LAGOON</text>
+          <text class="water-lbl" x="572" y="520" transform="rotate(90 572 520)">ATLANTIC OCEAN</text>
+          <text class="water-lbl land-lbl" x="120" y="120">MAINLAND</text>
+
+          <!-- launch pad + rocket -->
+          <path class="trail-line" d="M500 138C506 96 520 60 552 -10" />
+          <g class="rocket">
+            <path d="M0 -12C4 -8 5 -2 4 6H-4C-5 -2 -4 -8 0 -12Z" fill="#fff" stroke="#0b4a8b" stroke-width="1.2" />
+            <path d="M-4 6L-7 10H-3ZM4 6L7 10H3Z" fill="#0b4a8b" />
+            <path class="flame" d="M-2.5 10Q0 20 2.5 10Z" fill="#ff9d2e" />
+            <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyTimes="0;0.35;0.85;1" keyPoints="0;0;1;1" calcMode="linear" path="M500 138C506 96 520 60 552 -10" />
+          </g>
+
+          <!-- pins -->
+          {towns.map((c, i) => {
+            const [x, y, side] = pins[c.slug];
+            const hq = c.slug === 'satellite-beach';
+            return (
+              <a href={`/${c.slug}-commercial-real-estate/`} class={`pin${hq ? ' hq' : ''}`} data-town={c.slug} style={`--i:${i}`} transform={`translate(${x} ${y})`}>
+                <circle class="ripple" r="7" />
+                <g class="drop">
+                  <circle r={hq ? 7 : 5} />
+                  <text x={side === 'l' ? -11 : 11} y="4" text-anchor={side === 'l' ? 'end' : 'start'}>{hq ? 'Satellite Beach ★' : c.name}</text>
+                </g>
+              </a>
+            );
+          })}
+        </svg>
+        <figcaption>Schematic, not to scale</figcaption>
+      </figure>
+    </section>
+
+    <div class="wave-div" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30Q180 0 360 30T720 30T1080 30T1440 30V60H0Z" /></svg></div>
+
+    <section class="band">
+      <div class="inner">
+        <div class="head reveal">
+          <h2>Fresh on the market</h2>
+          <a href={idxUrl('/i/commercial-for-sale')}>See every listing →</a>
+        </div>
+        <div class="idx-cards" data-max="3"><IdxWidget id={idx.widgets.saleShowcase} label="Featured commercial for sale" /></div>
+      </div>
+    </section>
+
+    <section class="inner svc-wrap">
+      <h2 class="reveal">One team, the whole coast</h2>
+      <div class="svc">
+        {services.map((s, i) => (
+          <a href={s.h} class="svc-card reveal" style={`--d:${i * 0.08}s`}>
+            <span class="num">0{i + 1}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="inner team reveal">
+      <img src="/img/GJD-Team-Photo1-1536x760.png" alt="Gene Artusa, John Curri and David Zima" width="1536" height="760" loading="lazy" />
+      <div>
+        <h2>Local people, local deals</h2>
+        <p>John Curri, Gene Artusa and David Zima bring 50+ years of combined experience to every listing, lease and portfolio, backed by the Realty World network.</p>
+        <a class="btn" href="/real-estate-advisors/">Meet the team</a>
+        <p class="small"><a href={businessesForSaleUrl}>Looking for a business to buy? →</a></p>
+      </div>
+    </section>
+
+    <section class="cta reveal">
+      <h2>Thinking of selling or leasing?</h2>
+      <p>Get a free appraisal from people who work this coast every day.</p>
+      <a class="btn light" href="/list-with-curri-commercial/">Request an appraisal</a>
+    </section>
+
+    <footer class="foot">
+      <img src="/img/cc-logo-full-clear-900.png" alt="Realty World Curri Commercial: Building Value in Partnership" width="900" height="469" loading="lazy" />
+      <p>{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}<br /><a href={business.phoneHref}>{business.phone}</a> · <a href={`mailto:${business.email}`}>{business.email}</a></p>
+    </footer>
+  </div>
+</DesignShell>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svg = document.querySelector<SVGSVGElement>('.map svg');
+  if (reduce) svg?.pauseAnimations();
+  // Hovering a town in the list lights its pin, and the reverse.
+  const link = (slug: string, on: boolean) =>
+    document.querySelectorAll(`[data-town="${slug}"]`).forEach((el) => el.classList.toggle('lit', on));
+  document.querySelectorAll<HTMLElement>('[data-town]').forEach((el) => {
+    const s = el.dataset.town!;
+    el.addEventListener('mouseenter', () => link(s, true));
+    el.addEventListener('mouseleave', () => link(s, false));
+    el.addEventListener('focus', () => link(s, true));
+    el.addEventListener('blur', () => link(s, false));
+  });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach((r) => io.observe(r));
+</script>
+
+<style>
+  .h {
+    --ink: #0b2440; --blue: #0b4a8b; --sky: #2ea3f2; --sand: #f6efe0; --muted: #52687f;
+    font-family: 'Manrope Variable', system-ui, sans-serif; color: var(--ink); font-size: 17px; line-height: 1.6;
+    background: linear-gradient(180deg, #eaf6ff 0%, #fff 60%); -webkit-font-smoothing: antialiased; overflow-x: clip;
+  }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.05; }
+  .inner { max-width: 1240px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); }
+
+  .top { display: flex; align-items: center; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px); }
+  .logo img { height: 56px; width: auto; display: block; }
+  .top nav { display: flex; gap: 22px; margin-left: auto; font-weight: 600; }
+  .top nav a { text-decoration: none; }
+  .top nav a:hover { color: var(--sky); }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700; transition: transform 0.2s, background 0.2s; }
+  .btn:hover { transform: translateY(-2px); background: var(--ink); }
+  .btn.sm { min-height: 42px; }
+  .btn.ghost { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1.5px rgb(11 74 139 / 0.3); }
+  .btn.light { background: #fff; color: var(--blue); }
+
+  .hero { max-width: 1240px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px) 32px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .kicker { font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.1em; font-size: 13px; margin: 0 0 16px; }
+  h1 { font-size: clamp(40px, 5vw, 70px); font-weight: 800; }
+  h1 em { font-style: normal; color: var(--blue); }
+  .lede { color: var(--muted); font-size: 19px; margin: 20px 0 28px; max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .town-list { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .town-list a { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid rgb(11 74 139 / 0.15); font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.2s, color 0.2s; }
+  .town-list a:hover, .town-list a:global(.lit) { background: var(--blue); color: #fff; }
+  .anim { opacity: 0; transform: translateY(16px); animation: up 0.8s cubic-bezier(.2,.7,.2,1) var(--d) forwards; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+
+  .map { margin: 0; }
+  .map svg { width: 100%; height: auto; display: block; border-radius: 24px; box-shadow: 0 30px 60px rgb(11 74 139 / 0.18); }
+  .map figcaption { font-size: 12px; color: var(--muted); text-align: right; margin-top: 8px; }
+  .land { fill: #e7f1e4; stroke: #b9d3b0; stroke-width: 1.5; }
+  .sand { fill: var(--sand); stroke: #e0d1ae; }
+  .water-lbl { font: 700 11px 'Manrope Variable', sans-serif; letter-spacing: 0.3em; fill: rgb(11 74 139 / 0.45); }
+  .land-lbl { fill: rgb(60 110 60 / 0.35); }
+  .waves path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0.7; animation: wave 4s ease-in-out calc(var(--w) * -0.6s) infinite alternate; }
+  @keyframes wave { from { transform: translateX(-14px); } to { transform: translateX(10px); } }
+  .trail-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 190; stroke-dashoffset: 190; animation: trail 9s linear infinite; }
+  @keyframes trail { 0%, 35% { stroke-dashoffset: 190; opacity: 0.9; } 85% { stroke-dashoffset: 0; opacity: 0.9; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .flame { animation: flick 0.12s steps(2) infinite; transform-origin: 0 10px; }
+  @keyframes flick { 50% { transform: scaleY(1.4); } }
+
+  .pin { cursor: pointer; }
+  .pin .drop { opacity: 0; animation: drop 0.6s cubic-bezier(.3,1.5,.5,1) calc(0.6s + var(--i) * 0.09s) forwards; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-36px); } to { opacity: 1; transform: none; } }
+  .pin circle { fill: var(--blue); stroke: #fff; stroke-width: 2; transition: r 0.2s, fill 0.2s; }
+  .pin text { font: 700 12px 'Manrope Variable', sans-serif; fill: var(--ink); paint-order: stroke; stroke: rgb(255 255 255 / 0.85); stroke-width: 3px; }
+  .pin .ripple { fill: none; stroke: var(--blue); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ripple 3s ease-out calc(1.4s + var(--i) * 0.25s) infinite; }
+  @keyframes ripple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.5); opacity: 0; } }
+  .pin.hq circle:not(.ripple) { fill: var(--sky); }
+  .pin.hq text { fill: var(--blue); font-size: 13px; }
+  .pin:hover circle:not(.ripple), .pin:global(.lit) circle:not(.ripple) { fill: #ff8a3d; r: 9; }
+  .pin:hover text, .pin:global(.lit) text { fill: #c2410c; }
+
+  .wave-div { line-height: 0; margin-top: 40px; }
+  .wave-div svg { width: 100%; height: 60px; display: block; }
+  .wave-div path { fill: var(--blue); }
+  .band { background: var(--blue); color: #fff; padding: 24px 0 clamp(56px, 7vw, 96px); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .head a { color: #bfe3fb; font-weight: 700; text-decoration: none; }
+  h2 { font-size: clamp(32px, 4vw, 52px); font-weight: 800; }
+  .band .idx-cards { --idx-radius: 18px; --idx-accent: var(--blue); }
+
+  .svc-wrap { padding-block: clamp(64px, 8vw, 104px); }
+  .svc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; }
+  .svc-card { position: relative; display: block; padding: 28px 24px 56px; border-radius: 20px; background: #fff; border: 1px solid rgb(11 74 139 / 0.12); text-decoration: none; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
+  .svc-card::before { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--sky), var(--blue)); transform: scaleX(0); transform-origin: left; transition: transform 0.35s; }
+  .svc-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgb(11 74 139 / 0.14); }
+  .svc-card:hover::before { transform: scaleX(1); }
+  .num { font-weight: 800; color: var(--sky); font-size: 14px; }
+  .svc-card h3 { font-size: 22px; margin: 10px 0 8px; }
+  .svc-card p { margin: 0; color: var(--muted); }
+  .arrow { position: absolute; left: 24px; bottom: 18px; font-weight: 800; color: var(--blue); transition: transform 0.25s; }
+  .svc-card:hover .arrow { transform: translateX(8px); }
+
+  .team { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding-bottom: clamp(64px, 8vw, 104px); }
+  .team img { width: 100%; height: auto; background: radial-gradient(ellipse at 50% 70%, #cfe9fc, transparent 70%); }
+  .team p { color: var(--muted); margin: 16px 0 24px; }
+  .team .small a { color: var(--blue); font-weight: 700; text-decoration: none; }
+
+  .cta { margin: 0 clamp(16px, 4vw, 40px); padding: clamp(40px, 6vw, 72px); border-radius: 28px; text-align: center; color: #fff; background: radial-gradient(circle at 80% 20%, rgb(46 163 242 / 0.6), transparent 50%), var(--blue); }
+  .cta h2 { color: #fff; }
+  .cta p { opacity: 0.85; margin: 12px 0 24px; }
+
+  .foot { max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 40px) 96px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 15px; }
+  .foot img { height: 84px; width: auto; }
+  .foot p { margin: 0; text-align: right; }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease var(--d, 0s), transform 0.7s ease var(--d, 0s); }
+  .reveal:global(.in) { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .top nav { display: none; }
+    .top .btn { margin-left: auto; }
+    .hero { grid-template-columns: 1fr; }
+    .town-list { display: none; }
+    .svc { grid-template-columns: 1fr 1fr; }
+    .team { grid-template-columns: 1fr; }
+    .foot p { text-align: left; }
+  }
+  @media (max-width: 560px) { .svc { grid-template-columns: 1fr; } .logo img { height: 44px; } .pin text { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .anim, .pin .drop, .reveal { animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }
+    .waves path, .ripple, .flame, .trail-line { animation: none !important; }
+    .rocket, .trail-line { display: none; }
+  }
+</style>
+
+<style is:global>
+  body { margin: 0; }
+</style>

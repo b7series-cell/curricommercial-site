@@ -1,0 +1,62 @@
+---
+import { business, cities } from '../data/site';
+const wrapper = Astro.url.pathname.startsWith('/idx-wrapper');
+const abs = (href: string) => (wrapper ? new URL(href, Astro.site).href : href);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <p class="name">{business.name}</p>
+      <p>{business.legalLine}</p>
+      <p>
+        {business.address.street}<br />
+        {business.address.city}, {business.address.state} {business.address.zip}
+      </p>
+      <p>
+        <a href={business.phoneHref}>{business.phone}</a><br />
+        <a href={`mailto:${business.email}`}>{business.email}</a>
+      </p>
+    </div>
+    <div>
+      <p class="head">Explore</p>
+      <ul>
+        <li><a href={abs('/properties-for-sale/')}>Properties for Sale</a></li>
+        <li><a href={abs('/properties-for-lease/')}>Properties for Lease</a></li>
+        <li><a href={abs('/lots-and-land-for-sale/')}>Lots and Land</a></li>
+        <li><a href={abs('/list-with-curri-commercial/')}>List Your Property</a></li>
+        <li><a href={abs('/commercial-property-management/')}>Property Management</a></li>
+        <li><a href={abs('/contact-us/')}>Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="areas">
+      <p class="head">Areas we serve</p>
+      <ul>
+        {cities.map((c) => <li><a href={abs(`/${c.slug}-commercial-real-estate/`)}>{c.name}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {business.name}. Sister company of <a href={business.sister.url}>{business.sister.name}</a>.</p>
+    <p class="social">
+      <a href={business.social.facebook}>Facebook</a>
+      <a href={business.social.instagram}>Instagram</a>
+      <a href={business.social.linkedin}>LinkedIn</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--navy); color: rgb(255 255 255 / 0.82); padding-block: 4rem 2rem; font-size: 0.95rem; }
+  .site-footer a { color: #fff; text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+  .cols { display: grid; gap: 2.5rem; grid-template-columns: 1.2fr 1fr 2fr; }
+  .name { font-size: 1.3rem; font-weight: 600; color: #fff; }
+  .head { color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .areas ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.15); }
+  .social { display: flex; gap: 1.25rem; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>

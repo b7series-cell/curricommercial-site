@@ -1,0 +1,19 @@
+---
+import { agents } from '../data/site';
+---
+
+<div class="grid">
+  {agents.map((a) => (
+    <a class="card agent" href={`/${a.slug}/`}>
+      <div class="photo placeholder" aria-hidden="true">Photo</div>
+      <h3>{a.name}</h3>
+      <p>{a.role}</p>
+    </a>
+  ))}
+</div>
+
+<style>
+  .agent { text-align: center; }
+  .photo { aspect-ratio: 1; margin-bottom: 1rem; display: grid; place-items: center; }
+  .agent p { color: var(--slate); margin: 0; }
+</style>

@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Used by /idx-wrapper/: IDX Broker injects its content between the markers. */
+  idxWrapper?: boolean;
+}
+
+const { title, description = `${business.name}: commercial real estate sales, leasing and property management on Florida's Space Coast.`, idxWrapper = false } = Astro.props;
+const fullTitle = title === business.name ? title : `${title} | ${business.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Remove before launch: keeps the preview build out of search engines. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      {idxWrapper ? (
+        <div class="wrap section">
+          <div id="idxStart"></div>
+          <div id="idxStop"></div>
+        </div>
+      ) : (
+        <slot />
+      )}
+    </main>
+    <Footer />
+  </body>
+</html>

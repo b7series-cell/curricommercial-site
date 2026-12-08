@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { idx, idxUrl, saleCategories } from '../../data/site';
+---
+
+<Base title="Properties for Sale">
+  <PageHero eyebrow="Search" title="Commercial properties for sale" lede="Browse commercial property for sale across Brevard County. Questions about a listing? We're a call away.">
+    <a class="btn" href={idxUrl('/i/commercial-for-sale')}>View all for sale</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap grid">
+      {saleCategories.map((c) => (
+        <a class="card" href={`/properties-for-sale/${c.slug}/`}>
+          <p class="eyebrow">{c.label}</p>
+          <h3>{c.title}</h3>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap">
+      <h2>Featured for-sale listings</h2>
+      <IdxWidget id={idx.widgets.saleShowcase} />
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

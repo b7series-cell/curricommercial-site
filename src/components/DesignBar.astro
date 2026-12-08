@@ -1,0 +1,39 @@
+---
+// Temporary switcher for comparing homepage directions. Remove before launch.
+const options = [
+  { href: '/designs/a/', label: 'A', title: 'Editorial' },
+  { href: '/designs/b/', label: 'B', title: 'Search first' },
+  { href: '/designs/c/', label: 'C', title: 'Coastal modern' },
+  { href: '/designs/d/', label: 'D', title: 'Swiss grid' },
+  { href: '/designs/e/', label: 'E', title: 'Split screen' },
+  { href: '/designs/f/', label: 'F', title: 'Classic brokerage' },
+  { href: '/designs/g/', label: 'G', title: 'Blueprint' },
+  { href: '/designs/h/', label: 'H', title: 'Coast map' },
+  { href: '/designs/i/', label: 'I', title: 'Skyline' },
+];
+const path = Astro.url.pathname;
+---
+
+<nav class="design-bar" aria-label="Design options">
+  <span class="lbl">Homepage options</span>
+  {options.map((o) => (
+    <a href={o.href} aria-current={path.endsWith(o.href) ? 'page' : undefined} title={o.title}>
+      {o.label}<span class="t">{path.endsWith(o.href) ? ` · ${o.title}` : ''}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .design-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 1000;
+    display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px;
+    background: rgb(17 20 28 / 0.88); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+    font: 500 13px/1 system-ui, sans-serif; white-space: nowrap; max-width: calc(100vw - 24px); overflow-x: auto;
+  }
+  .lbl { color: rgb(255 255 255 / 0.55); padding: 0 10px 0 12px; }
+  a { color: #fff; text-decoration: none; padding: 9px 13px; border-radius: 999px; }
+  a:hover { background: rgb(255 255 255 / 0.12); }
+  a[aria-current='page'] { background: #fff; color: #11141c; }
+  .t { padding: 0; color: inherit; }
+  @media (max-width: 640px) { .lbl { display: none; } }
+</style>

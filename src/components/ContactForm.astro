@@ -1,0 +1,49 @@
+---
+/**
+ * Lead form matching the fields on the live Divi forms.
+ * TODO before launch: point `action` at a real backend (IDX Broker lead API,
+ * the CRM, or a form service). For now it opens the visitor's email app.
+ */
+import { business } from '../data/site';
+interface Props {
+  title?: string;
+  /** Which variant of the "What are you looking for?" / property fields to show. */
+  variant?: 'general' | 'listing';
+  agent?: string;
+}
+const { title = "Let's get started", variant = 'general', agent } = Astro.props;
+const subject = encodeURIComponent(agent ? `Website inquiry for ${agent}` : 'Website inquiry');
+---
+
+<form class="lead card" action={`mailto:${business.email}?subject=${subject}`} method="post" enctype="text/plain">
+  <h3>{title}</h3>
+  <div class="row">
+    <label>First name<input name="first_name" autocomplete="given-name" required /></label>
+    <label>Last name<input name="last_name" autocomplete="family-name" required /></label>
+  </div>
+  <div class="row">
+    <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+    <label>Phone<input type="tel" name="phone" autocomplete="tel" /></label>
+  </div>
+  <label>Preferred contact method
+    <select name="contact_method"><option>Phone</option><option>Email</option><option>Text</option></select>
+  </label>
+  {variant === 'listing' ? (
+    <label>Property address<input name="property_address" autocomplete="street-address" /></label>
+  ) : (
+    <label>What are you looking for?
+      <select name="looking_for"><option>Looking to Buy</option><option>Looking to Lease</option><option>Looking to Sell</option><option>Looking for Information</option></select>
+    </label>
+  )}
+  <label>Message<textarea name="message" rows="4"></textarea></label>
+  <button class="btn" type="submit">Send</button>
+</form>
+
+<style>
+  .lead { display: grid; gap: 0.9rem; }
+  .row { display: grid; gap: 0.9rem; grid-template-columns: 1fr 1fr; }
+  label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--slate); }
+  input, select, textarea { font: inherit; color: var(--ink); padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; background: #fff; }
+  button { justify-self: start; cursor: pointer; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+</style>

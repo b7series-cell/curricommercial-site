@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TeamGrid from '../components/TeamGrid.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+
+<Base title="About Us" description="Curri Commercial provides professional commercial real estate services throughout the Space Coast.">
+  <PageHero eyebrow="About us" title="Commercial real estate services throughout the Space Coast" />
+  <section class="section">
+    <div class="wrap prose">
+      <p>Curri Commercial is a full-service commercial real estate firm committed to top-notch sales, leasing and investment services. Data-driven methods and the flexibility to understand each client's needs let our team carry out precise strategies for long-term success. Years of local experience, in-depth market knowledge and true dedication to service let us add value every step of the way.</p>
+      <p>We specialize in buyer and seller representation, tenant and landlord representation, and transaction consulting across retail, medical, industrial, multi-family, office professional and hospitality. We're dedicated to doing our part to make Brevard a great place to work, invest and thrive.</p>
+      <p><a href="/our-story/">Read our story</a></p>
+    </div>
+  </section>
+  <section class="section section--mist">
+    <div class="wrap">
+      <h2>Real estate advisors</h2>
+      <TeamGrid />
+    </div>
+  </section>
+  <CtaBand title="Start your search today" />
+</Base>

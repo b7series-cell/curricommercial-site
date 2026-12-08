@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import IdxWidget from '../components/IdxWidget.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { idx } from '../data/site';
+
+const reasons = [
+  { title: 'Boutique service', text: 'Personalized, client-focused solutions tailored to each property owner.' },
+  { title: 'Global reach via Realty World', text: 'Your property in front of a worldwide network of buyers and investors on top-tier platforms.' },
+  { title: 'Expert negotiators', text: 'Deep market knowledge used to secure the best possible deal and maximize your value.' },
+  { title: 'Creative marketing', text: 'Professional photography, 3D tours and targeted campaigns that reach the right audience.' },
+];
+---
+
+<Base title="List With Us" description="Why list with Curri Commercial: Brevard County commercial real estate experts.">
+  <PageHero eyebrow="Sellers and landlords" title="List with confidence." lede="Choose Curri Commercial and get a free property appraisal from a local specialist.">
+    <a class="btn" href="#appraisal">Get your free appraisal</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Discover our difference</h2>
+      <div class="grid">
+        {reasons.map((r) => <div class="card"><h3>{r.title}</h3><p>{r.text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap">
+      <h2>Our sold and pending listings</h2>
+      <IdxWidget id={idx.widgets.soldPendingCarousel} kind="carousel" label="Sold and pending listings" />
+    </div>
+  </section>
+
+  <section class="section" id="appraisal">
+    <div class="wrap" style="max-width:720px">
+      <h2>Ready to list? Let's talk.</h2>
+      <ContactForm title="Free property appraisal" variant="listing" />
+    </div>
+  </section>
+</Base>

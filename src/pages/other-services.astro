@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { businessesForSaleUrl } from '../data/site';
+---
+
+<Base title="Other Services">
+  <PageHero eyebrow="Services" title="Investment, consulting and business sales" lede="More than 50 years of combined residential and commercial experience, put to work for investors, owners, developers and business owners." />
+  <section class="section">
+    <div class="wrap grid">
+      <div class="card">
+        <h3>Investment</h3>
+        <p>Guidance on income-producing property across retail, office, industrial and multi-family. <!-- TODO: live page has a heading here but no copy --></p>
+      </div>
+      <div class="card">
+        <h3>Consulting</h3>
+        <p>Whether finding your first commercial space or renegotiating a long-term lease, we make the process easier with education and advice grounded in years of experience.</p>
+      </div>
+      <div class="card">
+        <h3>Business sales</h3>
+        <p>Buying or selling a gas station, liquor store, restaurant or similar business? We'll value it, market it, and guide you through the sale.</p>
+        <a href={businessesForSaleUrl}>Businesses for sale</a>
+      </div>
+    </div>
+  </section>
+  <section class="section section--mist">
+    <div class="wrap prose">
+      <h2>Commercial services</h2>
+      <p>Curri Commercial Consulting provides real estate analysis to investors, financial institutions, legal and accounting firms, builders, developers and property owners. We deliver strategic advice that turns market analysis into action, across residential development, retail, office, restaurant, resort and complex mixed-use projects.</p>
+    </div>
+  </section>
+  <CtaBand />
+</Base>

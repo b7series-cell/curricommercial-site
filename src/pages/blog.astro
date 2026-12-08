@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { blogPosts } from '../data/site';
+const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+---
+
+<Base title="Blog">
+  <PageHero eyebrow="Insights" title="Our blog" />
+  <section class="section">
+    <div class="wrap grid">
+      {blogPosts.map((p) => (
+        // TODO: migrate post bodies into a content collection; links point at the live posts for now.
+        <a class="card" href={`https://curricommercial.com/${p.slug}/`}>
+          <p class="eyebrow">{fmt(p.date)}</p>
+          <h3>{p.title}</h3>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

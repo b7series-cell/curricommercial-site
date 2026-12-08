@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { idx, idxUrl, saleCategories } from '../../data/site';
+
+export function getStaticPaths() {
+  return saleCategories.map((c) => ({ params: { category: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+// Only the office page has its own showcase widget today; the rest reuse the main for-sale one.
+const widget = c.slug === 'office-properties-for-sale' ? idx.widgets.officeSaleShowcase : idx.widgets.saleShowcase;
+---
+
+<Base title={c.title}>
+  <PageHero eyebrow="Properties for sale" title={c.title} lede="Check out our commercial properties for sale. Please contact us if you have any questions.">
+    <a class="btn" href={idxUrl(c.idxPath)}>See all {c.label.toLowerCase()} listings</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <IdxWidget id={widget} label={c.title} />
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Concierge service</p>
+        <h2>Don't see what you're looking for?</h2>
+        <p>We have years of experience in Space Coast commercial real estate. Fill out the form or give us a call, and we'll find it for you.</p>
+      </div>
+      <ContactForm title="Concierge request" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split { display: grid; gap: var(--gap); grid-template-columns: 1fr 1.2fr; align-items: start; }
+  @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+</style>

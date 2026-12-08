@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+
+<Base title="Leasing">
+  <PageHero eyebrow="Services" title="Leasing" lede="Understanding our clients' needs and positioning their properties for maximum exposure is our top priority.">
+    <a class="btn" href="/real-estate-advisors/">Find an agent</a>
+  </PageHero>
+  <section class="section">
+    <div class="wrap grid">
+      <div class="card">
+        <h3>Tenant representation</h3>
+        <p>We work with tenants to identify the business, financial and operational objectives behind their space requirements, listen closely, and present every option available in the market.</p>
+      </div>
+      <div class="card">
+        <h3>Landlord representation</h3>
+        <p>Skillful negotiation, persistent follow-up with every prospective tenant, and a focused, calculated marketing plan for your property.</p>
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>

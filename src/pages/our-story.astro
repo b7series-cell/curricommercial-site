@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TeamGrid from '../components/TeamGrid.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+
+<Base title="Our Story">
+  <PageHero eyebrow="About us" title="Our story" />
+  <section class="section">
+    <div class="wrap prose">
+      <p>John Curri, CEO and owner, has always had a love for business. In June 1998 he started a cell phone repair and accessory business, Wireless Dimensions, in a kiosk in the Melbourne Square Mall. Within 4.5 years it grew to 156 stores in 38 states, and John sold it in 2003 to a private equity company in Fort Lauderdale. During and after the sale he started buying and selling residential properties.</p>
+      <p>In 2003 John saw a gap in the luxury home market and, with an experienced Realtor friend, opened his own boutique brokerage, Curri Properties. One of his specialties was selling franchise firms. Soon after he opened a property management company, Rent in Brevard, to serve investors buying single and multi-family properties.</p>
+      <p>In 2020 John formed Curri Commercial as a separate division of Curri Properties to better serve commercial clients. Curri Commercial specializes in buyer and seller representation, tenant and landlord representation, investment services and transaction consulting across retail, medical, industrial, multi-family, office professional and hospitality.</p>
+    </div>
+  </section>
+  <section class="section section--mist">
+    <div class="wrap">
+      <h2>Real estate advisors</h2>
+      <TeamGrid />
+    </div>
+  </section>
+  <CtaBand title="Start your search today" />
+</Base>

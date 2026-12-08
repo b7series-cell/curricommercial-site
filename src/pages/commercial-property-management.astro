@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+
+const why = [
+  { title: 'Boutique service', text: 'Tailored solutions for your property’s unique needs.' },
+  { title: 'Local expertise', text: 'Deep knowledge of Brevard, Indian River and Volusia Counties.' },
+  { title: 'Proven results', text: 'Managing over $400 million in assets with Realty World support.' },
+];
+const solutions = [
+  { title: 'Lease management', text: 'Optimize terms and retain top tenants.' },
+  { title: 'Maintenance coordination', text: 'Proactive care to protect your investment.' },
+  { title: 'Financial oversight', text: 'Detailed reporting to maximize returns.' },
+  { title: 'Tenant relations', text: 'Lasting relationships for stability.' },
+];
+---
+
+<Base title="Commercial Property Management" description="Commercial property management in Brevard County from Curri Commercial.">
+  <PageHero eyebrow="Property management" title="Elevate your property with Curri Commercial management" lede="Expert, personalized management for Brevard's commercial spaces since 2003.">
+    <a class="btn" href="#assessment">Get a free property assessment</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Why choose us</h2>
+      <div class="grid">{why.map((w) => <div class="card"><h3>{w.title}</h3><p>{w.text}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap">
+      <h2>Comprehensive management solutions</h2>
+      <div class="grid">{solutions.map((s) => <div class="card"><h3>{s.title}</h3><p>{s.text}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="section" id="assessment">
+    <div class="wrap" style="max-width:720px">
+      <h2>Let's manage your property together</h2>
+      <ContactForm title="Request a consultation" variant="listing" />
+    </div>
+  </section>
+</Base>

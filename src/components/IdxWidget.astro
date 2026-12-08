@@ -1,0 +1,39 @@
+---
+/**
+ * Embeds an IDX Broker widget (showcase, slideshow, carousel...) by id.
+ * IDX Broker renders the widget client-side from its own script, so this
+ * works on a static site with no API key. Widget ids come from the IDX
+ * Broker dashboard (Design > Widgets) and are listed in src/data/site.ts.
+ */
+import { idx } from '../data/site';
+
+interface Props {
+  id: number;
+  kind?: 'customshowcasejs' | 'customslideshowjs' | 'carousel';
+  label?: string;
+}
+const { id, kind = 'customshowcasejs', label = 'Featured listings' } = Astro.props;
+const src = `${idx.host}/idx/${kind}.php?widgetid=${id}`;
+---
+
+<div class="idx-widget" aria-label={label}>
+  <!--
+    IDX widgets load their jQuery from a protocol-relative URL, which 404s over
+    plain http (the local dev server). Loading it over https first makes the
+    widgets reuse it, in dev and in production.
+  -->
+  <script is:inline>
+    if (!window.idx) {
+      window.idx = {};
+      var s = document.createElement('script');
+      s.src = 'https://middleware.idxbroker.com/graphical/javascript/jqwidx.js';
+      document.head.appendChild(s);
+    }
+  </script>
+  <script is:inline src={src} id={`idxwidgetsrc-${id}`} charset="UTF-8"></script>
+  <noscript><a href={`${idx.host}/idx/results/listings`}>View listings</a></noscript>
+</div>
+
+<style>
+  .idx-widget { min-height: 120px; }
+</style>

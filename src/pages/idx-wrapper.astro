@@ -1,0 +1,14 @@
+---
+/**
+ * IDX Broker "dynamic wrapper" page.
+ * In the IDX Broker dashboard (Design > Website > Wrappers), set the global
+ * wrapper URL to https://curricommercial.com/idx-wrapper/. IDX Broker fetches
+ * this page and renders search results and listing details between the
+ * idxStart/idxStop markers on listings.curricommercial.com, so listings pages
+ * get the same header and footer as the rest of the site.
+ * All header/footer links are absolute for that reason.
+ */
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Listings" idxWrapper />

@@ -1,0 +1,222 @@
+---
+// Direction E: Split screen. A fixed "concierge" panel on the left, listings and content scroll on the right.
+import '@fontsource-variable/dm-sans';
+import DesignShell from '../../layouts/DesignShell.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import { business, cities, idx, idxUrl, saleCategories, leaseCategories, businessesForSaleUrl } from '../../data/site';
+
+const searchSets = {
+  sale: saleCategories.map((c) => ({ label: c.label, url: idxUrl(c.idxPath) })),
+  lease: leaseCategories.map((c) => ({ label: c.label, url: idxUrl(c.idxPath) })),
+  land: [{ label: 'All lots and land', url: idxUrl('/idx/results/listings') }],
+  business: [{ label: 'All businesses', url: businessesForSaleUrl }],
+};
+const faqs = [
+  { q: 'I want to sell or lease out my property', a: 'Start with a free appraisal. We price it, market it with professional photography and 3D tours, and put it in front of Realty World’s buyer network.', href: '/list-with-curri-commercial/', cta: 'Free appraisal' },
+  { q: 'I need space for my business', a: 'Tell us the size, budget and area. We’ll pull the options that fit and tour them with you.', href: '/leasing/', cta: 'Tenant representation' },
+  { q: 'I own a building and need it managed', a: 'Lease administration, maintenance coordination, financial reporting and tenant relations across Brevard, Indian River and Volusia.', href: '/commercial-property-management/', cta: 'Property management' },
+  { q: 'I’m buying or selling a business', a: 'We value, market and sell operating businesses like restaurants, gas stations and retail stores.', href: '/other-services/', cta: 'Business sales' },
+];
+---
+
+<DesignShell title="E · Split screen">
+  <div class="e">
+    <aside class="panel">
+      <div class="panel-top">
+        <a class="logo" href="/designs/e/"><img src="/img/cc-logo-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+        <nav aria-label="Main">
+          <a href="/about-us/">About</a>
+          <a href="/real-estate-advisors/">Team</a>
+          <a href="/contact-us/">Contact</a>
+        </nav>
+      </div>
+
+      <div class="panel-mid">
+        <p class="eyebrow">Brevard County, FL</p>
+        <h1>What are you looking for?</h1>
+
+        <form class="search" id="search" data-sets={JSON.stringify(searchSets)}>
+          <div class="chips" role="radiogroup" aria-label="Listing type">
+            <label><input type="radio" name="mode" value="sale" checked /><span>Buy</span></label>
+            <label><input type="radio" name="mode" value="lease" /><span>Lease</span></label>
+            <label><input type="radio" name="mode" value="land" /><span>Land</span></label>
+            <label><input type="radio" name="mode" value="business" /><span>Business</span></label>
+          </div>
+          <label class="sel"><span class="sr">Property type</span>
+            <select name="type">{searchSets.sale.map((o) => <option value={o.url}>{o.label}</option>)}</select>
+          </label>
+          <button type="submit">Show listings <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+
+      <div class="panel-bottom">
+        <div class="contact">
+          <a class="call" href={business.phoneHref}>
+            <span class="call-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+            </span>
+            <span><small>Call a broker</small>{business.phone}</span>
+          </a>
+          <a class="mail" href={`mailto:${business.email}`}>{business.email}</a>
+        </div>
+        <p class="addr">{business.address.street}, {business.address.city}, {business.address.state} · Realty World</p>
+      </div>
+    </aside>
+
+    <main class="feed">
+      <section class="intro">
+        <img src="/img/about-us-commercial-real-estate.jpg" alt="Modern glass office building at dusk" width="1920" height="500" />
+        <div class="intro-text">
+          <h2>Commercial real estate, handled locally since 2003.</h2>
+          <div class="kpis">
+            <span><b>$400M+</b> managed</span>
+            <span><b>19</b> communities</span>
+            <span><b>4</b> services</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h3>For sale</h3><a href={idxUrl('/i/commercial-for-sale')}>View all</a></div>
+        <div class="idx-cards e-cards" data-max="6"><IdxWidget id={idx.widgets.saleShowcase} label="Featured for sale" /></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h3>For lease</h3><a href={idxUrl('/i/commercial-for-lease')}>View all</a></div>
+        <div class="idx-cards e-cards" data-max="6"><IdxWidget id={idx.widgets.leaseShowcase} label="Featured for lease" /></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h3>How can we help?</h3></div>
+        <div class="faq">
+          {faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.q}<span aria-hidden="true">+</span></summary>
+              <p>{f.a}</p>
+              <a href={f.href}>{f.cta} →</a>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="block team">
+        <img src="/img/GJD-Team-Photo1-1536x760.png" alt="Gene Artusa, John Curri and David Zima" width="1536" height="760" loading="lazy" />
+        <div>
+          <h3>Your brokers</h3>
+          <p>Gene Artusa, John Curri and David Zima: boutique service, local knowledge, and a global network through Realty World.</p>
+          <a href="/real-estate-advisors/">Meet the team →</a>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h3>Browse by town</h3></div>
+        <ul class="towns">
+          {cities.map((c) => <li><a href={`/${c.slug}-commercial-real-estate/`}>{c.name}</a></li>)}
+        </ul>
+      </section>
+
+      <footer class="foot">© {new Date().getFullYear()} {business.name} · A division of Curri Properties</footer>
+    </main>
+  </div>
+</DesignShell>
+
+<script>
+  const form = document.getElementById('search') as HTMLFormElement | null;
+  if (form) {
+    const sets = JSON.parse(form.dataset.sets || '{}') as Record<string, { label: string; url: string }[]>;
+    const select = form.querySelector('select')!;
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name !== 'mode') return;
+      select.innerHTML = sets[t.value].map((o) => `<option value="${o.url}">${o.label}</option>`).join('');
+    });
+    form.addEventListener('submit', (e) => { e.preventDefault(); location.href = select.value; });
+  }
+</script>
+
+<style>
+  .e {
+    --ink: #0e1b2c; --muted: #5d6b7c; --blue: #1565c0; --sky: #2ea3f2; --bg: #eef2f6; --card: #fff; --line: #dfe5ec;
+    font-family: 'DM Sans Variable', system-ui, sans-serif; color: var(--ink); font-size: 16px; line-height: 1.55;
+    display: grid; grid-template-columns: minmax(360px, 40%) 1fr; min-height: 100vh; background: var(--bg); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.05; }
+
+  .panel { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 32px clamp(24px, 3.5vw, 56px); background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
+  .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .logo img { height: 60px; width: auto; display: block; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; letter-spacing: -0.02em; }
+  .logo-dot { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg, var(--blue), var(--sky)); }
+  .panel nav { display: flex; gap: 18px; font-size: 15px; }
+  .panel nav a { text-decoration: none; color: var(--muted); }
+  .panel nav a:hover { color: var(--blue); }
+
+  .eyebrow { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--blue); }
+  h1 { font-size: clamp(38px, 4.4vw, 64px); font-weight: 700; max-width: 11ch; }
+  .search { margin-top: 32px; display: grid; gap: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips input { position: absolute; opacity: 0; }
+  .chips span { display: block; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .chips input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chips input:focus-visible + span { outline: 2px solid var(--sky); outline-offset: 2px; }
+  .sel select { width: 100%; font: inherit; font-size: 18px; font-weight: 500; padding: 0 16px; min-height: 58px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .search button { font: inherit; font-weight: 700; font-size: 18px; min-height: 58px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; transition: background 0.2s; }
+  .search button:hover { background: var(--ink); }
+
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .call { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 18px; }
+  .call small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .call-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--bg); color: var(--blue); }
+  .mail { color: var(--muted); font-size: 15px; }
+  .addr { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+
+  .feed { padding: 20px clamp(16px, 2.5vw, 36px) 110px; display: grid; gap: 20px; align-content: start; min-width: 0; }
+  .intro { position: relative; border-radius: 22px; overflow: hidden; background: var(--ink); }
+  .intro img { width: 100%; height: 360px; object-fit: cover; display: block; opacity: 0.8; }
+  .intro-text { position: absolute; inset: auto 0 0 0; padding: 28px; color: #fff; background: linear-gradient(transparent, rgb(8 18 32 / 0.85)); }
+  .intro h2 { font-size: clamp(24px, 2.6vw, 36px); max-width: 20ch; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .kpis span { background: rgb(255 255 255 / 0.15); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+
+  .block { background: var(--card); border-radius: 22px; padding: clamp(20px, 2.4vw, 32px); }
+  .block-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+  .block-head h3 { font-size: 26px; }
+  .block-head a { font-weight: 600; color: var(--blue); text-decoration: none; }
+  .e-cards { --idx-cols: 3; --idx-radius: 14px; --idx-accent: var(--blue); }
+
+  .faq details { border-top: 1px solid var(--line); }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 16px; cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 18px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary span { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--bg); transition: transform 0.2s; }
+  .faq details[open] summary span { transform: rotate(45deg); background: var(--ink); color: #fff; }
+  .faq p { margin: 0 0 12px; color: var(--muted); max-width: 60ch; }
+  .faq details a { display: inline-block; margin-bottom: 18px; font-weight: 700; color: var(--blue); text-decoration: none; }
+
+  .team { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
+  .team img { width: 100%; height: auto; border-radius: 16px; background: linear-gradient(160deg, #dce9f7, #f3f6fa); display: block; }
+  .team h3 { font-size: 26px; }
+  .team p { color: var(--muted); margin: 12px 0 16px; }
+  .team a { font-weight: 700; color: var(--blue); text-decoration: none; }
+
+  .towns { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .towns a { display: block; padding: 9px 16px; border-radius: 999px; background: var(--bg); text-decoration: none; font-weight: 500; transition: background 0.15s, color 0.15s; }
+  .towns a:hover { background: var(--ink); color: #fff; }
+
+  .foot { text-align: center; color: var(--muted); font-size: 14px; padding-top: 8px; }
+
+  @media (max-width: 1200px) { .e-cards { --idx-cols: 2; } }
+  @media (max-width: 560px) { .e-cards { --idx-cols: 1; } }
+  @media (max-width: 900px) {
+    .e { grid-template-columns: 1fr; }
+    .panel { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .panel nav { display: none; }
+    .team { grid-template-columns: 1fr; }
+  }
+</style>
+
+<style is:global>
+  body { margin: 0; }
+</style>

@@ -1,0 +1,246 @@
+---
+// Direction C: Coastal modern. Bright, airy, rooted in Space Coast geography.
+import '@fontsource-variable/manrope';
+import DesignShell from '../../layouts/DesignShell.astro';
+import IdxWidget from '../../components/IdxWidget.astro';
+import { business, idx, idxUrl, businessesForSaleUrl } from '../../data/site';
+
+// Service areas grouped the way locals think about Brevard, roughly north to south.
+const mainland = ['cocoa', 'rockledge', 'viera', 'suntree', 'palm-shores', 'melbourne', 'west-melbourne', 'palm-bay', 'malabar', 'grant-valkaria'];
+const beachside = ['cape-canaveral', 'cocoa-beach', 'merritt-island', 'south-patrick-shores', 'satellite-beach', 'indian-harbour-beach', 'indialantic', 'melbourne-beach'];
+const name = (slug: string) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ').replace('Grant Valkaria', 'Grant-Valkaria');
+const href = (slug: string) => `/${slug}-commercial-real-estate/`;
+
+const types = ['Office', 'Retail', 'Industrial', 'Flex space', 'Land', 'Multi-family', 'Hospitality', 'Healthcare', 'Shopping centers', 'Income property', 'Businesses'];
+const services = [
+  { title: 'Buy & sell', text: 'Buyer and seller representation for every asset class.', href: '/sales/', tone: 'sea' },
+  { title: 'Lease', text: 'Tenant and landlord representation with persistent follow-up.', href: '/leasing/', tone: 'sand' },
+  { title: 'Manage', text: '$400M+ in assets managed across three counties.', href: '/commercial-property-management/', tone: 'sky' },
+  { title: 'Advise', text: 'Investment analysis and consulting that turns data into decisions.', href: '/other-services/', tone: 'mint' },
+];
+---
+
+<DesignShell title="C · Coastal modern">
+  <div class="c">
+    <header class="top">
+      <a href="/designs/c/" class="brand"><img src="/img/cc-logo-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+      <nav aria-label="Main">
+        <a href="/properties-for-sale/">For sale</a>
+        <a href="/properties-for-lease/">For lease</a>
+        <a href="/list-with-curri-commercial/">Sell with us</a>
+        <a href="/about-us/">About</a>
+      </nav>
+      <a class="pill" href="/contact-us/">Let's talk</a>
+    </header>
+
+    <section class="hero">
+      <p class="tag" data-reveal><span class="dot"></span> Brevard County, Florida</p>
+      <h1 data-reveal>Where the Space Coast <span class="grad">does business.</span></h1>
+      <p class="sub" data-reveal>Commercial sales, leasing and management from Cape Canaveral to Grant-Valkaria, with a local team since 2003.</p>
+      <div class="hero-actions" data-reveal>
+        <a class="btn" href={idxUrl('/idx/results/listings')}>Explore listings</a>
+        <a class="btn btn-soft" href="/list-with-curri-commercial/">Free property appraisal</a>
+      </div>
+
+      <div class="stage" data-reveal>
+        <img src="/img/about-us-commercial-real-estate.jpg" alt="Modern glass office building at dusk" width="1920" height="500" />
+        <a class="float f1" href={business.phoneHref}>
+          <span class="f-ico" aria-hidden="true">☎</span>
+          <span><small>Talk to a broker</small>{business.phone}</span>
+        </a>
+        <a class="float f2" href="/commercial-property-management/">
+          <strong>$400M+</strong>
+          <small>in assets under management</small>
+        </a>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        {[...types, ...types].map((t) => <span>{t}<i>✦</i></span>)}
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="block-head" data-reveal>
+        <h2>Fresh on the market</h2>
+        <a class="more" href={idxUrl('/i/commercial-for-sale')}>See all listings →</a>
+      </div>
+      <div class="idx-cards" data-max="3" data-reveal><IdxWidget id={idx.widgets.saleShowcase} label="Featured for sale" /></div>
+    </section>
+
+    <section class="block">
+      <div class="block-head" data-reveal><h2>How we help</h2></div>
+      <div class="svc">
+        {services.map((s) => (
+          <a class={`svc-card ${s.tone}`} href={s.href} data-reveal>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="coast">
+      <div class="block-head" data-reveal>
+        <h2>The coast, town by town</h2>
+        <p>Pick a community to see what's available there.</p>
+      </div>
+      <div class="coast-map" data-reveal>
+        <div class="side">
+          <p class="side-label">Mainland</p>
+          <ol>{mainland.map((s) => <li><a href={href(s)}>{name(s)}</a></li>)}</ol>
+        </div>
+        <div class="river" aria-hidden="true"><span>Indian River Lagoon</span></div>
+        <div class="side">
+          <p class="side-label">Beachside &amp; islands</p>
+          <ol>{beachside.map((s) => <li><a href={href(s)}>{name(s)}</a></li>)}</ol>
+        </div>
+        <div class="ocean" aria-hidden="true"><span>Atlantic</span></div>
+      </div>
+      <p class="county" data-reveal><a href={href('brevard-county')}>All of Brevard County →</a> &nbsp;·&nbsp; <a href={businessesForSaleUrl}>Businesses for sale →</a></p>
+    </section>
+
+    <section class="block team" data-reveal>
+      <div class="team-card">
+        <div class="team-copy">
+          <h2>Small team. Big network.</h2>
+          <p>Boutique, personal service from John, Gene and David, backed by Realty World's global reach to put your property in front of the right buyers.</p>
+          <a class="btn" href="/real-estate-advisors/">Meet the team</a>
+        </div>
+        <img src="/img/GJD-Team-Photo1-1536x760.png" alt="Gene Artusa, John Curri and David Zima" width="1536" height="760" loading="lazy" />
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div>
+        <p class="brand-foot"><img src="/img/cc-logo-full-900.png" alt="Realty World Curri Commercial: Building Value in Partnership" width="900" height="469" loading="lazy" /></p>
+        <p>{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}</p>
+      </div>
+      <div class="foot-links">
+        <a href={business.phoneHref}>{business.phone}</a>
+        <a href={`mailto:${business.email}`}>{business.email}</a>
+        <a href={business.social.linkedin}>LinkedIn</a>
+        <a href={business.social.instagram}>Instagram</a>
+      </div>
+    </footer>
+  </div>
+</DesignShell>
+
+<style>
+  .c {
+    --ink: #0d2236; --muted: #587085; --sea: #0a6fb0; --teal: #12a3b4; --sun: #ffd27a; --sand: #f6efe3; --sky: #e6f3fb; --mint: #e3f5ef;
+    --radius: 24px;
+    font-family: 'Manrope Variable', system-ui, sans-serif; color: var(--ink); font-size: 17px; line-height: 1.6;
+    background: radial-gradient(1200px 600px at 85% -10%, #d9eefb 0%, transparent 60%), radial-gradient(900px 500px at -10% 10%, #fbf1df 0%, transparent 55%), #fbfdff;
+    -webkit-font-smoothing: antialiased; padding: 16px clamp(16px, 3vw, 32px) 96px; overflow-x: clip;
+  }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.035em; line-height: 1.05; font-weight: 800; }
+  h2 { font-size: clamp(30px, 4vw, 52px); }
+  a { color: inherit; }
+
+  .top { display: flex; align-items: center; gap: 1.5rem; max-width: 1240px; margin: 0 auto; padding: 10px 10px 10px 18px; background: rgb(255 255 255 / 0.7); backdrop-filter: blur(14px); border: 1px solid rgb(13 34 54 / 0.08); border-radius: 999px; position: sticky; top: 14px; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 18px; letter-spacing: -0.02em; }
+  .brand img { height: 50px; width: auto; display: block; }
+  .brand-foot img { height: 90px; width: auto; display: block; }
+  .top nav { display: flex; gap: 4px; margin-left: auto; }
+  .top nav a { text-decoration: none; font-weight: 600; font-size: 15px; padding: 9px 14px; border-radius: 999px; }
+  .top nav a:hover { background: var(--sky); }
+  .pill { text-decoration: none; background: var(--ink); color: #fff; font-weight: 700; padding: 11px 20px; border-radius: 999px; font-size: 15px; }
+  .pill:hover { background: var(--sea); }
+
+  .hero { max-width: 1240px; margin: 0 auto; text-align: center; padding-top: clamp(56px, 9vw, 110px); }
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--sea); background: #fff; border: 1px solid rgb(10 111 176 / 0.18); padding: 7px 14px; border-radius: 999px; margin: 0 0 24px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgb(18 163 180 / 0.2); }
+  .hero h1 { font-size: clamp(44px, 7.6vw, 108px); max-width: 12ch; margin-inline: auto; }
+  .grad { background: linear-gradient(90deg, var(--sea), var(--teal) 60%, #e0a43a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 52ch; margin: 24px auto 32px; }
+  .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--sea); color: #fff; text-decoration: none; font-weight: 700; transition: transform 0.2s, background 0.2s; }
+  .btn:hover { transform: translateY(-2px); background: #085a90; }
+  .btn-soft { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgb(13 34 54 / 0.14); }
+  .btn-soft:hover { background: var(--sand); }
+
+  .stage { position: relative; margin-top: clamp(40px, 6vw, 72px); }
+  .stage img { width: 100%; height: clamp(280px, 40vw, 540px); object-fit: cover; border-radius: var(--radius); display: block; box-shadow: 0 40px 80px -30px rgb(13 34 54 / 0.45); }
+  .float { position: absolute; display: flex; align-items: center; gap: 12px; text-align: left; text-decoration: none; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(12px); border-radius: 18px; padding: 14px 18px; box-shadow: 0 18px 40px rgb(13 34 54 / 0.2); animation: bob 6s ease-in-out infinite; }
+  .float small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .float span { font-weight: 800; }
+  .f1 { left: clamp(12px, 3vw, 40px); bottom: clamp(12px, 3vw, 40px); }
+  .f2 { right: clamp(12px, 3vw, 40px); top: clamp(12px, 3vw, 40px); flex-direction: column; align-items: flex-start; gap: 0; animation-delay: -3s; }
+  .f2 strong { font-size: 28px; color: var(--sea); line-height: 1.1; }
+  .f-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sun); }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  .marquee { margin: 56px calc(-1 * clamp(16px, 3vw, 32px)) 0; overflow: hidden; border-block: 1px solid rgb(13 34 54 / 0.08); background: #fff; }
+  .track { display: flex; width: max-content; animation: scroll 40s linear infinite; }
+  .track span { padding: 18px 0 18px 28px; font-weight: 700; font-size: 20px; white-space: nowrap; color: var(--ink); }
+  .track i { font-style: normal; color: var(--teal); margin-left: 28px; font-size: 14px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  .block, .coast { max-width: 1240px; margin: 0 auto; padding-top: clamp(64px, 9vw, 112px); }
+  .block-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 32px; }
+  .block-head p { color: var(--muted); margin: 0; }
+  .more { font-weight: 700; color: var(--sea); text-decoration: none; }
+  .idx-cards { --idx-radius: 20px; --idx-accent: var(--sea); --idx-line: rgb(13 34 54 / 0.08); }
+
+  .svc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .svc-card { position: relative; display: block; padding: 28px 24px 64px; border-radius: var(--radius); text-decoration: none; min-height: 230px; transition: transform 0.25s; }
+  .svc-card:hover { transform: translateY(-4px) rotate(-0.4deg); }
+  .svc-card h3 { font-size: 28px; margin-bottom: 10px; }
+  .svc-card p { color: var(--muted); margin: 0; }
+  .go { position: absolute; right: 20px; bottom: 18px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #fff; font-weight: 800; }
+  .sea { background: #d8ecf8; } .sand { background: var(--sand); } .sky { background: #e9f1ff; } .mint { background: var(--mint); }
+
+  .coast-map { position: relative; display: grid; grid-template-columns: 1fr 70px 1fr 70px; gap: 0; background: #fff; border-radius: var(--radius); border: 1px solid rgb(13 34 54 / 0.08); overflow: hidden; }
+  .side { padding: 28px clamp(16px, 3vw, 36px); }
+  .side-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--sea); margin: 0 0 12px; }
+  .side ol { list-style: none; margin: 0; padding: 0; counter-reset: stop; }
+  .side li { position: relative; padding-left: 26px; }
+  .side li::before { content: ''; position: absolute; left: 4px; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid var(--teal); transform: translateY(-50%); }
+  .side li + li::after { content: ''; position: absolute; left: 8px; bottom: 50%; height: 100%; border-left: 2px dotted rgb(18 163 180 / 0.4); z-index: 0; }
+  .side a { position: relative; z-index: 1; display: block; padding: 9px 0; text-decoration: none; font-weight: 700; font-size: 18px; }
+  .side a:hover { color: var(--sea); transform: translateX(4px); }
+  .side a { transition: transform 0.2s, color 0.2s; }
+  .river, .ocean { position: relative; background: linear-gradient(180deg, #cfe9f5, #a9d8ee); }
+  .ocean { background: linear-gradient(180deg, #8ccbec, #4ea6d8); }
+  .river span, .ocean span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(255 255 255 / 0.95); }
+  .county { margin: 20px 0 0; font-weight: 700; }
+  .county a { color: var(--sea); text-decoration: none; }
+
+  .team-card { display: grid; grid-template-columns: 1fr 1.15fr; align-items: end; gap: 24px; background: linear-gradient(135deg, var(--sea), var(--teal)); color: #fff; border-radius: 32px; overflow: hidden; padding: clamp(32px, 5vw, 64px) clamp(28px, 5vw, 64px) 0; }
+  .team-copy { padding-bottom: clamp(32px, 5vw, 64px); }
+  .team-copy p { color: rgb(255 255 255 / 0.88); margin: 18px 0 28px; max-width: 44ch; }
+  .team .btn { background: #fff; color: var(--ink); }
+  .team .btn:hover { background: var(--sand); }
+  .team-card img { width: 100%; height: auto; display: block; }
+
+  .foot { max-width: 1240px; margin: 72px auto 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-top: 28px; border-top: 1px solid rgb(13 34 54 / 0.1); color: var(--muted); font-size: 15px; }
+  .foot p { margin: 0; }
+  .brand-foot { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; margin-bottom: 4px !important; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .foot-links a { text-decoration: none; font-weight: 600; }
+  .foot-links a:hover { color: var(--sea); }
+
+  [data-reveal] { opacity: 0; transform: translateY(22px) scale(0.98); transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1); }
+  [data-reveal]:global(.is-in) { opacity: 1; transform: none; }
+
+  @media (max-width: 980px) {
+    .top nav { display: none; }
+    .pill { margin-left: auto; }
+    .svc { grid-template-columns: 1fr 1fr; }
+    .team-card { grid-template-columns: 1fr; }
+    .team-copy { padding-bottom: 0; }
+    .coast-map { grid-template-columns: 1fr 44px; }
+    .coast-map .river { display: none; }
+    .coast-map .side:nth-of-type(3) { grid-column: 1; }
+    .ocean { grid-row: 1 / span 2; grid-column: 2; }
+  }
+  @media (max-width: 560px) { .svc { grid-template-columns: 1fr; } .f2 { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .track, .float { animation: none; } }
+</style>
+
+<style is:global>
+  body { margin: 0; }
+</style>

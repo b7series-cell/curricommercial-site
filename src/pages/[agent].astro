@@ -1,0 +1,32 @@
+---
+// Agent profiles live at the site root (/john-curri/ etc.) to match the WordPress URLs.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { agents, type Agent } from '../data/site';
+
+export function getStaticPaths() {
+  return agents.map((a) => ({ params: { agent: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: Agent };
+---
+
+<Base title={a.name}>
+  <PageHero eyebrow={a.role} title={a.name}>
+    {a.phone && <a class="btn" href={`tel:+1${a.phone.replace(/\D/g, '')}`}>Call or text {a.phone}</a>}
+  </PageHero>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h2>About {a.name.split(' ')[0]}</h2>
+        {a.bio.map((p) => <p>{p}</p>)}
+      </div>
+      <ContactForm title={`Contact ${a.name}`} agent={a.name} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split { display: grid; gap: var(--gap); grid-template-columns: 1.3fr 1fr; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+</style>

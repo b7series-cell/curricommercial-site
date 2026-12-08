@@ -1,0 +1,76 @@
+@import '@fontsource-variable/rubik';
+
+/* Brand tokens, pulled from the live site's Divi theme. */
+:root {
+  --navy: #07407b;
+  --blue: #2ea3f2;
+  --blue-deep: #0c71c3;
+  --ink: #1c2533;
+  --slate: #5b6676;
+  --line: #e3e8ef;
+  --paper: #ffffff;
+  --mist: #f4f7fb;
+
+  --font: 'Rubik Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --max: 1180px;
+  --radius: 10px;
+  --gap: clamp(1rem, 3vw, 2rem);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.6;
+  font-size: 1.0625rem;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--blue-deep); }
+h1, h2, h3, h4 { line-height: 1.15; color: var(--navy); margin: 0 0 0.6em; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 600; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); font-weight: 600; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0 0 1em; }
+
+.wrap { width: min(100% - 2 * var(--gap), var(--max)); margin-inline: auto; }
+.section { padding-block: clamp(3rem, 8vw, 6rem); }
+.section--mist { background: var(--mist); }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; font-weight: 600; color: var(--blue-deep); margin-bottom: 0.75rem; }
+.lede { font-size: 1.2rem; color: var(--slate); max-width: 62ch; }
+.prose { max-width: 70ch; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.7rem 1.4rem; border-radius: 999px;
+  font-weight: 600; text-decoration: none; border: 2px solid transparent;
+  background: var(--navy); color: #fff; transition: background 0.2s, color 0.2s;
+}
+.btn:hover { background: var(--blue-deep); }
+.btn--ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
+.btn--ghost:hover { background: var(--navy); color: #fff; }
+.btn--light { background: #fff; color: var(--navy); }
+.btn--light:hover { background: var(--mist); }
+
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; }
+.card h3 { margin-bottom: 0.35rem; }
+a.card { text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.2s; }
+a.card:hover { border-color: var(--blue); transform: translateY(-2px); }
+
+.placeholder {
+  border: 2px dashed var(--line); border-radius: var(--radius); padding: 2rem;
+  color: var(--slate); text-align: center; background: var(--mist); font-size: 0.95rem;
+}
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

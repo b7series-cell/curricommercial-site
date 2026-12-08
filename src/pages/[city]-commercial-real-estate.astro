@@ -1,0 +1,38 @@
+---
+// Service-area landing pages, one per city, at /<city>-commercial-real-estate/ like the live site.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import IdxWidget from '../components/IdxWidget.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { cities, idx, idxUrl } from '../data/site';
+
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { city: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const intro = c.intro ?? `Explore commercial real estate opportunities in ${c.name} with Realty World Curri Commercial. TODO: bring over the city copy from the live page.`;
+---
+
+<Base title={`${c.name} Commercial Real Estate`} description={`Commercial property for sale and lease in ${c.name}, FL.`}>
+  <PageHero eyebrow="Areas we serve" title={`${c.name} commercial real estate`} lede={intro}>
+    <a class="btn" href={idxUrl('/idx/results/listings')}>Browse listings</a>
+    <a class="btn btn--ghost" href="/contact-us/">Contact an agent</a>
+  </PageHero>
+  <section class="section">
+    <div class="wrap grid">
+      <a class="card" href="/properties-for-sale/"><h3>For sale</h3><p>Browse properties</p></a>
+      <a class="card" href="/properties-for-lease/"><h3>For lease</h3><p>Browse properties</p></a>
+      <a class="card" href="/lots-and-land-for-sale/"><h3>Vacant land</h3><p>Browse properties</p></a>
+      <a class="card" href="/other-services/"><h3>Other services</h3><p>Learn more</p></a>
+    </div>
+  </section>
+  {c.showcaseWidget && (
+    <section class="section section--mist">
+      <div class="wrap">
+        <h2>Listings in {c.name}</h2>
+        <IdxWidget id={c.showcaseWidget} label={`${c.name} listings`} />
+      </div>
+    </section>
+  )}
+  <CtaBand />
+</Base>

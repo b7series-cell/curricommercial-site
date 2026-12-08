@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { business } from '../data/site';
+const a = business.address;
+---
+
+<Base title="Contact Us">
+  <PageHero eyebrow="Contact" title="Commercial real estate agents you can rely on." />
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>Contact info</h2>
+        <p>{a.street}<br />{a.city}, {a.state} {a.zip}</p>
+        <p><a href={business.phoneHref}>{business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
+        <div class="placeholder">Map</div>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split { display: grid; gap: var(--gap); grid-template-columns: 1fr 1.3fr; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+</style>
