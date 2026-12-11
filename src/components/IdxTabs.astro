@@ -1,0 +1,54 @@
+---
+/**
+ * Sale / lease / land tabs over Curri's live IDX showcase widgets.
+ * Each panel is a real IdxWidget; the tabs only show and hide them.
+ * Pages style it through .idx-tabs, .idx-tab and .idx-tab[aria-selected].
+ */
+import IdxWidget from './IdxWidget.astro';
+import { idx } from '../data/site';
+
+interface Props { max?: 3 | 6; uid: string }
+const { max = 3, uid } = Astro.props;
+const tabs = [
+  { key: 'sale', t: 'For sale', id: idx.widgets.saleShowcase },
+  { key: 'lease', t: 'For lease', id: idx.widgets.leaseShowcase },
+  { key: 'land', t: 'Land', id: idx.widgets.landShowcase },
+];
+---
+
+<div class="idx-tabs" data-idx-tabs>
+  <div class="idx-tablist" role="tablist" aria-label="Curri Commercial listings">
+    {tabs.map((t, i) => (
+      <button type="button" role="tab" class="idx-tab" id={`${uid}-tab-${t.key}`} aria-controls={`${uid}-panel-${t.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.t}</button>
+    ))}
+  </div>
+  {tabs.map((t, i) => (
+    <div class="idx-cards" data-max={String(max)} role="tabpanel" id={`${uid}-panel-${t.key}`} aria-labelledby={`${uid}-tab-${t.key}`} hidden={i !== 0}>
+      <IdxWidget id={t.id} label={`Curri Commercial listings ${t.t.toLowerCase()}`} />
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-idx-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        select(n); n.focus();
+      });
+    });
+  });
+</script>

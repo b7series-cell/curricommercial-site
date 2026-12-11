@@ -1,11 +1,20 @@
 ---
 // Direction L: Guided finder. The hero is a three-question picker (goal, property type, area) that
 // builds a live "your path" panel with the right search, market page and next step. Crisp light UI,
-// Plus Jakarta Sans, brand navy and blue only.
+// Plus Jakarta Sans, brand navy and blue only. The path panel also shows one of Curri's real
+// listings that fits the answers, from the IDX feed read at build time (src/data/idx-feed.ts).
 import '@fontsource-variable/plus-jakarta-sans';
 import DesignShell from '../../layouts/DesignShell.astro';
-import IdxWidget from '../../components/IdxWidget.astro';
-import { business, agents, cities, idx, idxUrl, leaseCategories, businessesForSaleUrl } from '../../data/site';
+import IdxTabs from '../../components/IdxTabs.astro';
+import { business, agents, cities, idxUrl, leaseCategories, businessesForSaleUrl } from '../../data/site';
+import { getFeed, inBrevard, placeLabel } from '../../data/idx-feed';
+
+const feed = await getFeed();
+const listings = [...feed.sale, ...feed.lease, ...feed.land]
+  .filter((l) => inBrevard(l) && !/pending|contract/i.test(l.status))
+  .map((l) => ({ k: l.kind, a: l.address, c: l.city, w: placeLabel(l), p: l.price, u: l.url, ph: l.photo }));
+const first = listings.find((l) => l.k === 'sale') ?? listings[0];
+const kindLabel = { sale: 'For sale', lease: 'For lease', land: 'Land for sale' } as Record<string, string>;
 
 const forSale = (slug: string) => `/properties-for-sale/${slug}/`;
 const ownerTypes = ['Office', 'Retail', 'Industrial', 'Multi-family', 'Land', 'Hospitality', 'A business'];
@@ -58,7 +67,7 @@ const areas = [
   { id: 'beach', label: 'Beachside', towns: beachside.map((s) => cities.find((c) => c.slug === s)!).map((c) => ({ n: c.name, s: c.slug })) },
   { id: 'any', label: 'Anywhere in Brevard', towns: [] },
 ];
-const data = { roles, areas, phone: business.phone, phoneHref: business.phoneHref };
+const data = { roles, areas, phone: business.phone, phoneHref: business.phoneHref, listings, kindLabel };
 const steps = [
   { t: 'Opinion of value', d: 'A free look at what the property should bring, based on recent Brevard sales and leases.' },
   { t: 'Positioning', d: 'Pricing, the listing package and a marketing plan built around who will actually buy or lease it.' },
@@ -115,6 +124,18 @@ const steps = [
             <li><a href="/properties-for-lease/">Browse space for lease</a></li>
             <li><a href={business.phoneHref}>Or call us: {business.phone}</a></li>
           </ol>
+          {first && (
+            <div class="match-wrap">
+              <p class="match-note" id="match-note">Listed now</p>
+              <a class="match" id="path-match" href={first.u}>
+                <img src={first.ph} alt="" loading="lazy" referrerpolicy="no-referrer" />
+                <span class="m-tag">{kindLabel[first.k]}</span>
+                <span class="m-addr">{first.a}</span>
+                <span class="m-where">{first.w}</span>
+                <span class="m-price">{first.p}</span>
+              </a>
+            </div>
+          )}
           <a class="btn wide" id="path-go" href={idxUrl('/idx/results/listings')}>See every listing</a>
         </aside>
       </div>
@@ -122,10 +143,10 @@ const steps = [
 
     <section class="listings">
       <div class="head">
-        <h2 data-reveal>Featured properties</h2>
+        <h2 data-reveal>Curri's current listings</h2>
         <a class="more" href={idxUrl('/idx/results/listings')}>All listings</a>
       </div>
-      <div class="idx-cards" data-max="3"><IdxWidget id={idx.widgets.saleShowcase} label="Featured for sale" /></div>
+      <IdxTabs uid="l" />
     </section>
 
     <section class="process">
@@ -175,7 +196,8 @@ const steps = [
   type T = { t: string; href: string };
   type Role = { id: string; label: string; verb: string; types: T[]; next: string; also: T };
   type Area = { id: string; label: string; towns: { n: string; s: string }[] };
-  const data = JSON.parse(document.getElementById('finder-data')!.textContent!) as { roles: Role[]; areas: Area[]; phone: string; phoneHref: string };
+  type L = { k: 'sale' | 'lease' | 'land'; a: string; c: string; w: string; p: string; u: string; ph: string };
+  const data = JSON.parse(document.getElementById('finder-data')!.textContent!) as { roles: Role[]; areas: Area[]; phone: string; phoneHref: string; listings: L[]; kindLabel: Record<string, string> };
   const state: { role?: Role; type?: T; area?: Area; town?: { n: string; s: string } } = {};
   const $ = (s: string) => document.querySelector(s) as HTMLElement;
   const steps = document.querySelectorAll<HTMLFieldSetElement>('.step');
@@ -200,7 +222,34 @@ const steps = [
       `<li><a href="${esc(data.phoneHref)}">Talk it through: ${esc(data.phone)}</a></li>`,
     ].join('');
     go.href = primary; go.textContent = role.next;
+    showMatch();
     panel.classList.remove('bump'); void panel.offsetWidth; panel.classList.add('bump');
+  }
+
+  // One real listing that fits the answers so far, or the nearest honest fallback.
+  const match = document.getElementById('path-match') as HTMLAnchorElement | null;
+  const note = document.getElementById('match-note');
+  function showMatch() {
+    if (!match || !note) return;
+    const { role, type, area, town } = state;
+    const isLand = type?.t === 'Land';
+    const kinds: L['k'][] = !role ? ['sale'] : role.id === 'lease' || role.id === 'landlord' ? (isLand ? ['land'] : ['lease']) : isLand ? ['land'] : role.id === 'invest' ? ['sale', 'land'] : ['sale'];
+    const pool = data.listings.filter((l) => kinds.includes(l.k));
+    const beach = data.areas.find((a) => a.id === 'beach')!.towns.map((t) => t.n);
+    const inArea = (l: L) => town ? l.c === town.n : area?.id === 'beach' ? beach.includes(l.c) : area?.id === 'main' ? !beach.includes(l.c) : true;
+    const exact = pool.filter(inArea);
+    const pickL = exact[0] ?? pool[0] ?? data.listings[0];
+    if (!pickL) return;
+    const place = town ? town.n : area?.id === 'beach' ? 'beachside' : area?.id === 'main' ? 'on the mainland' : '';
+    note.textContent = role?.id === 'sell' || role?.id === 'landlord' ? 'One we\'re marketing now'
+      : exact.length ? `${exact.length > 1 ? `One of ${exact.length} listed` : 'Listed'} now${place ? ` ${town ? 'in ' : ''}${place}` : ''}`
+      : `Nothing of ours listed ${town ? 'in ' : ''}${place} right now. Closest fit:`;
+    match.href = pickL.u;
+    match.querySelector('img')!.src = pickL.ph;
+    match.querySelector('.m-tag')!.textContent = data.kindLabel[pickL.k];
+    match.querySelector('.m-addr')!.textContent = pickL.a;
+    match.querySelector('.m-where')!.textContent = pickL.w;
+    match.querySelector('.m-price')!.textContent = pickL.p;
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((b) => b.addEventListener('click', () => {
@@ -287,9 +336,18 @@ const steps = [
   .path :global(li a) { color: inherit; display: flex; gap: 12px; align-items: baseline; padding: 12px 0; text-decoration: none; font-weight: 600; transition: color 0.2s, padding 0.2s; }
   .path :global(li a::before) { content: counter(s); font-size: 13px; color: #9fd1f7; font-variant-numeric: tabular-nums; }
   .path :global(li a:hover) { color: #9fd1f7; padding-left: 4px; }
+  .match-wrap { position: relative; margin-top: 18px; }
+  .match-note { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #9fd1f7; }
+  .match { display: grid; grid-template-columns: 104px 1fr auto; grid-template-areas: 'img tag tag' 'img addr addr' 'img where price'; column-gap: 14px; align-items: center; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.14); text-decoration: none; color: #fff; transition: background 0.2s, border-color 0.2s; }
+  .match:hover { background: rgb(255 255 255 / 0.14); border-color: #9fd1f7; }
+  .match img { grid-area: img; width: 104px; height: 78px; object-fit: cover; border-radius: 8px; background: rgb(255 255 255 / 0.1); }
+  .m-tag { grid-area: tag; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9fd1f7; }
+  .m-addr { grid-area: addr; font-weight: 700; line-height: 1.25; }
+  .m-where { grid-area: where; font-size: 13.5px; opacity: 0.8; }
+  .m-price { grid-area: price; font-weight: 800; font-variant-numeric: tabular-nums; }
   .path .btn { background: #fff; color: var(--navy); position: relative; }
   .path .btn:hover { background: var(--sky); color: #fff; }
-  .path:global(.bump) h2, .path:global(.bump) ol { animation: swap 0.45s cubic-bezier(.2,.8,.2,1); }
+  .path:global(.bump) h2, .path:global(.bump) ol, .path:global(.bump) .match { animation: swap 0.45s cubic-bezier(.2,.8,.2,1); }
   @keyframes swap { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
 
   .listings, .process, .team { padding: clamp(64px, 8vw, 112px) clamp(20px, 4vw, 56px); }
@@ -298,7 +356,12 @@ const steps = [
   .listings h2, .process h2, .team h2 { font-size: clamp(32px, 3.8vw, 52px); font-weight: 800; color: var(--navy); }
   .process h2 { max-width: 16ch; }
   .more { font-weight: 700; color: var(--blue); text-underline-offset: 5px; }
-  .idx-cards { --idx-radius: 14px; --idx-accent: var(--navy); --idx-line: var(--line); }
+  .listings :global(.idx-tablist) { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 24px; background: var(--tint); border-radius: 12px; }
+  .listings :global(.idx-tab) { font: inherit; font-weight: 700; color: var(--navy); background: none; border: 0; padding: 10px 20px; border-radius: 9px; cursor: pointer; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+  .listings :global(.idx-tab:hover) { background: rgb(255 255 255 / 0.6); }
+  .listings :global(.idx-tab[aria-selected='true']) { background: #fff; box-shadow: 0 1px 3px rgb(15 29 44 / 0.12); }
+  .listings :global(.idx-tab:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .listings :global(.idx-cards) { --idx-radius: 14px; --idx-accent: var(--navy); --idx-line: var(--line); }
 
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
   .steps::before { content: ''; position: absolute; top: 22px; left: 22px; right: 22px; height: 2px; background: linear-gradient(90deg, var(--navy), var(--sky)); }

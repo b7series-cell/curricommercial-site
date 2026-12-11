@@ -1,21 +1,27 @@
 ---
 // Direction J: Waterfront. Photo-led and dark: full-bleed Space Coast photographs carry the page,
 // a sticky photo stack crossfades as four property chapters scroll past. Instrument Serif + Sans.
-// Area photos are licensed stand-ins from Wikimedia Commons (credited in the footer); swap for a
-// local shoot before launch.
+// Every photo is one of Curri's own listings, read from their IDX feed at build time
+// (src/data/idx-feed.ts), with a caption that links to the listing.
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans';
 import DesignShell from '../../layouts/DesignShell.astro';
-import IdxWidget from '../../components/IdxWidget.astro';
-import { business, cities, idx, idxUrl, businessesForSaleUrl } from '../../data/site';
+import IdxTabs from '../../components/IdxTabs.astro';
+import { business, cities, idxUrl, businessesForSaleUrl } from '../../data/site';
+import { getFeed, pick, placeLabel, type Listing } from '../../data/idx-feed';
 
+const feed = await getFeed();
+const used = new Set<string>();
+const heroL = pick(feed.sale, ['3270 Highway A1A', '5490 Stadium'], used);
 const chapters = [
-  { img: '/img/area/downtown-2000.webp', alt: 'Early morning on a downtown Melbourne main street lined with storefronts', h: 'Storefronts and offices', p: 'Main-street retail, professional suites and owner-user buildings from Cocoa to Palm Bay.', cta: 'Office and retail for sale', href: idxUrl('/i/commercial-for-sale') },
-  { img: '/img/area/corridor-2000.webp', alt: 'A four-lane commercial corridor in West Melbourne under a blue sky', h: 'Corridors and flex space', p: 'Frontage on the roads people actually drive, with warehouse, flex and industrial bays behind them.', cta: 'Space for lease', href: idxUrl('/i/commercial-for-lease') },
-  { img: '/img/area/lagoon-2000.webp', alt: 'Aerial view of mangrove islands in the Indian River Lagoon at sunset', h: 'Land with room to build', p: 'Commercial, industrial, agricultural and mixed-use acreage, with the zoning questions answered up front.', cta: 'Lots and land', href: '/lots-and-land-for-sale/' },
-  { img: '/img/area/dock-2000.webp', alt: 'A covered wooden dock on still water at Crane Creek, Melbourne', h: 'Restaurants, hotels and the water', p: 'Hospitality property and going-concern businesses, sold quietly and leased with care.', cta: 'Businesses for sale', href: businessesForSaleUrl },
-];
+  { l: pick(feed.sale, ['5490 Stadium', '9150 Ellis'], used), tag: 'For sale', h: 'Buildings for sale', p: 'Retail, office, flex and income property from Titusville to Palm Bay.', cta: 'All properties for sale', href: idxUrl('/i/commercial-for-sale') },
+  { l: pick(feed.lease, ['1865 N Wickham', '890 N Banana River'], used), tag: 'For lease', h: 'Space for lease', p: 'Storefronts, suites and bays on the corridors people actually drive.', cta: 'All space for lease', href: idxUrl('/i/commercial-for-lease') },
+  { l: pick(feed.land, ['00 S John Rodes', '00 Pluckebaum'], used), tag: 'Land', h: 'Land with room to build', p: 'Commercial, industrial and mixed-use acreage across the county.', cta: 'Lots and land', href: '/lots-and-land-for-sale/' },
+  { l: pick(feed.lease, ['107 S Park', '113 Park'], used), tag: 'For lease', h: 'Suites and storefronts', p: 'Smaller spaces for a first location or a second one, in downtowns and plazas.', cta: 'How our leasing team works', href: '/leasing/' },
+].filter((c): c is typeof c & { l: Listing } => Boolean(c.l));
+const townsL = pick(feed.land, ['00 Us-1', '00 Pluckebaum'], used);
+const caption = (l: Listing) => `${l.address}, ${l.city}`;
 const services = [
   { t: 'Sales', d: 'Buyer and seller representation', h: '/sales/' },
   { t: 'Leasing', d: 'Tenants and landlords', h: '/leasing/' },
@@ -41,7 +47,7 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
     </header>
 
     <section class="hero">
-      <img class="hero-img" src="/img/area/sunrise-2000.webp" alt="" width="2000" height="775" fetchpriority="high" />
+      {heroL && <img class="hero-img" src={heroL.photo} alt="" fetchpriority="high" referrerpolicy="no-referrer" />}
       <div class="hero-copy">
         <h1><span class="ln"><span>Commercial property</span></span> <span class="ln"><span>on Florida's <em>Space Coast</em></span></span></h1>
         <p class="lede">Sales, leasing and management across 19 Brevard County communities, from a Satellite Beach office that has worked this market since 2003.</p>
@@ -52,19 +58,26 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
           <a href={businessesForSaleUrl}>Businesses</a>
         </div>
       </div>
+      {heroL && <a class="pictured" href={heroL.url}><span>Pictured, for sale</span>{caption(heroL)} · {heroL.price}</a>}
     </section>
 
     <section class="chapters" aria-label="Property types">
       <div class="stack" aria-hidden="true">
-        {chapters.map((c, i) => <img src={c.img} alt="" class={i === 0 ? 'on' : ''} data-i={i} loading={i === 0 ? 'eager' : 'lazy'} />)}
+        {chapters.map((c, i) => <img src={c.l.photo} alt="" class={i === 0 ? 'on' : ''} data-i={i} loading={i === 0 ? 'eager' : 'lazy'} referrerpolicy="no-referrer" />)}
         <div class="count"><span class="cur">1</span> / {chapters.length}</div>
       </div>
       <div class="panels">
         {chapters.map((c, i) => (
           <article class="panel" data-i={i}>
-            <img class="inline" src={c.img.replace('-2000', '-1000')} alt={c.alt} loading="lazy" />
+            <img class="inline" src={c.l.photo} alt={`${c.l.address}, ${c.l.city}`} loading="lazy" referrerpolicy="no-referrer" />
             <h2>{c.h}</h2>
             <p>{c.p}</p>
+            <a class="now" href={c.l.url}>
+              <span class="tag">{c.tag}</span>
+              <span class="addr">{c.l.address}</span>
+              <span class="where">{placeLabel(c.l)}</span>
+              <span class="price">{c.l.price}</span>
+            </a>
             <a class="arrow" href={c.href}>{c.cta}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
           </article>
         ))}
@@ -73,10 +86,10 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
 
     <section class="listings">
       <div class="row-head">
-        <h2>Listed this season</h2>
+        <h2>On the market with Curri</h2>
         <a class="arrow" href={idxUrl('/idx/results/listings')}>Every listing<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
-      <div class="idx-cards" data-max="3"><IdxWidget id={idx.widgets.saleShowcase} label="Featured for sale" /></div>
+      <IdxTabs uid="j" />
     </section>
 
     <section class="services">
@@ -91,7 +104,7 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
     </section>
 
     <section class="towns">
-      <img class="towns-img" src="/img/area/beach-aerial-2000.webp" alt="" loading="lazy" />
+      {townsL && <img class="towns-img" src={townsL.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
       <div class="towns-in">
         <h2 data-reveal>Mainland to the barrier island</h2>
         <div class="cols">
@@ -105,6 +118,7 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
           </div>
         </div>
       </div>
+      {townsL && <a class="pictured" href={townsL.url}><span>Pictured, land for sale</span>{caption(townsL)} · {townsL.price}</a>}
     </section>
 
     <section class="close">
@@ -119,7 +133,7 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
     <footer class="foot">
       <img src="/img/cc-logo-900.png" alt="Realty World Curri Commercial" width="900" height="379" />
       <p>{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}<br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
-      <p class="credits">Photos via Wikimedia Commons: Michael Seeley (CC BY 2.0), JonathanPuello (CC BY-SA 4.0), Pokemonprime (CC BY 4.0), Leonard J. DeFrancisci (CC BY-SA 3.0).</p>
+      <p class="credits">Photos are of Curri Commercial listings. Listing photos and data courtesy of Space Coast MLS, via IDX Broker.</p>
     </footer>
   </div>
 </DesignShell>
@@ -161,8 +175,8 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
   .phone { font-weight: 600; padding: 10px 18px; border: 1px solid rgb(242 238 230 / 0.4); border-radius: 999px; transition: border-color 0.2s; }
 
   .hero { box-sizing: border-box; position: relative; min-height: 100svh; display: grid; align-items: end; padding: 140px clamp(20px, 4vw, 56px) clamp(40px, 7vh, 80px); overflow: hidden; }
-  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; animation: settle 2.6s cubic-bezier(.2,.7,.2,1) both; }
-  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(9 20 31 / 0.55) 0%, rgb(9 20 31 / 0) 30%, rgb(9 20 31 / 0.25) 55%, rgb(9 20 31 / 0.92) 100%); }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; animation: settle 2.6s cubic-bezier(.2,.7,.2,1) both; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(9 20 31 / 0.55) 0%, rgb(9 20 31 / 0.1) 28%, rgb(9 20 31 / 0.5) 50%, rgb(9 20 31 / 0.92) 100%); }
   @keyframes settle { from { transform: scale(1.12); filter: brightness(0.6); } to { transform: none; filter: none; } }
   .hero-copy { position: relative; z-index: 2; max-width: 1100px; }
   h1 { font-size: clamp(52px, 7.6vw, 116px); }
@@ -190,13 +204,28 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
   .panel p { color: var(--mute); max-width: 40ch; margin: 0; font-size: 19px; }
   .panel .arrow { color: var(--blue); margin-top: 8px; align-self: flex-start; }
   .inline { display: none; }
+  .now { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'tag addr price' 'tag where price'; column-gap: 16px; align-items: center; max-width: 520px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; background: rgb(242 238 230 / 0.04); transition: border-color 0.25s, background 0.25s, transform 0.25s; }
+  .now:hover { border-color: var(--blue); background: rgb(46 163 242 / 0.08); transform: translateX(4px); }
+  .now .tag { grid-area: tag; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); background: var(--paper); padding: 6px 10px; border-radius: 999px; align-self: center; }
+  .now .addr { grid-area: addr; font-weight: 600; }
+  .now .where { grid-area: where; color: var(--mute); font-size: 15px; }
+  .now .price { grid-area: price; font-family: 'Instrument Serif', Georgia, serif; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .pictured { position: absolute; right: clamp(20px, 4vw, 56px); bottom: 22px; z-index: 3; display: inline-flex; align-items: baseline; gap: 10px; max-width: calc(100% - 40px); font-size: 14px; text-decoration: none; padding: 8px 14px; border-radius: 999px; background: rgb(9 20 31 / 0.6); backdrop-filter: blur(10px); border: 1px solid var(--line); transition: border-color 0.2s; }
+  .pictured span { color: var(--mute); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  .pictured:hover { border-color: var(--blue); }
+  .hero .pictured { bottom: clamp(46px, 7vh, 86px); }
 
   .listings { padding: clamp(80px, 10vw, 140px) clamp(20px, 4vw, 56px); background: var(--ink-2); }
   .row-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 36px; }
   .row-head h2, .services h2, .towns h2 { font-size: clamp(40px, 5vw, 76px); }
   .row-head .arrow { color: var(--blue); }
-  .idx-cards { --idx-bg: #13263a; --idx-ink: #f2eee6; --idx-muted: #a9b4c0; --idx-accent: #09141f; --idx-line: rgb(242 238 230 / 0.12); --idx-radius: 4px; }
+  .listings :global(.idx-cards) { --idx-bg: #13263a; --idx-ink: #f2eee6; --idx-muted: #a9b4c0; --idx-accent: #09141f; --idx-line: rgb(242 238 230 / 0.12); --idx-radius: 4px; }
   .listings :global(:is(.idx-cards, #idx#boost) .IDX-showcasePrice) { background: #f2eee6 !important; }
+  .listings :global(.idx-tablist) { display: inline-flex; gap: 4px; padding: 5px; margin-bottom: 28px; border: 1px solid var(--line); border-radius: 999px; }
+  .listings :global(.idx-tab) { font: inherit; font-weight: 600; color: var(--mute); background: none; border: 0; padding: 10px 22px; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .listings :global(.idx-tab:hover) { color: var(--paper); }
+  .listings :global(.idx-tab[aria-selected='true']) { background: var(--paper); color: var(--ink); }
+  .listings :global(.idx-tab:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   .services { padding: clamp(80px, 10vw, 140px) clamp(20px, 4vw, 56px); }
   .services ul { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--line); }
@@ -246,6 +275,11 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
     .inline { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
     .cols { grid-template-columns: 1fr; }
     .foot { grid-template-columns: 1fr; }
+    .hero::after { background: linear-gradient(180deg, rgb(9 20 31 / 0.55) 0%, rgb(9 20 31 / 0.5) 30%, rgb(9 20 31 / 0.7) 60%, rgb(9 20 31 / 0.95) 100%); }
+    .towns { padding-bottom: 120px; }
+    .pictured { left: 20px; right: 20px; bottom: 18px; flex-wrap: wrap; row-gap: 0; border-radius: 14px; }
+    .hero { align-content: end; }
+    .hero .pictured { position: relative; left: auto; right: auto; bottom: auto; justify-self: start; margin-top: 16px; }
   }
   @media (max-width: 560px) {
     .logo img { height: 42px; }
@@ -254,6 +288,8 @@ const main = cities.filter((c) => !beachside.includes(c.slug));
     .seek a { text-align: center; padding: 12px 10px; }
     .services a { grid-template-columns: 1fr 28px; }
     .services .d { display: none; }
+    .now { grid-template-columns: 1fr auto; grid-template-areas: 'tag tag' 'addr price' 'where price'; row-gap: 4px; }
+    .now .tag { justify-self: start; margin-bottom: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-img, .ln > span, .lede, .seek { animation: none !important; }
