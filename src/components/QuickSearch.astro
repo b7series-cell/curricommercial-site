@@ -1,0 +1,29 @@
+---
+/**
+ * One-line listing search for hero bars: pick what you want, go to that IDX saved search.
+ * Unstyled on purpose; pages style .qs, .qs select and .qs button.
+ */
+import { idxUrl, businessesForSaleUrl } from '../data/site';
+interface Props { label?: string; button?: string }
+const { label = 'What are you looking for?', button = 'Search' } = Astro.props;
+const opts = [
+  { t: 'Commercial property for sale', u: idxUrl('/i/commercial-for-sale') },
+  { t: 'Commercial space for lease', u: idxUrl('/i/commercial-for-lease') },
+  { t: 'Lots and land', u: '/lots-and-land-for-sale/' },
+  { t: 'Businesses for sale', u: businessesForSaleUrl },
+  { t: 'Every Curri listing', u: idxUrl('/idx/results/listings') },
+];
+---
+<form class="qs" data-qs action={opts[0].u} method="get">
+  <label class="qs-label" for="qs-select">{label}</label>
+  <select id="qs-select" aria-label={label}>
+    {opts.map((o) => <option value={o.u}>{o.t}</option>)}
+  </select>
+  <button type="submit">{button}</button>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-qs]').forEach((f) => f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    location.href = f.querySelector('select')!.value;
+  }));
+</script>

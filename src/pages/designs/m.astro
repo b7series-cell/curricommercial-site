@@ -1,0 +1,317 @@
+---
+// Direction M: Modern. Modeled on the "Modern" layout in Real Geeks' Alfred gallery: cream and
+// espresso, condensed uppercase headings, black-and-white hero, an outlined ghost word behind the
+// listings, a listing slideshow, numbered town cards and an underlined contact form.
+// Archivo Narrow + Work Sans. Every photo is one of Curri's own listings (src/data/idx-feed.ts).
+import '@fontsource-variable/archivo-narrow';
+import '@fontsource-variable/work-sans';
+import DesignShell from '../../layouts/DesignShell.astro';
+import QuickSearch from '../../components/QuickSearch.astro';
+import { business, cities, idxUrl } from '../../data/site';
+import { allListings, getFeed, pick, townPhotos, kindLabel, placeLabel } from '../../data/idx-feed';
+
+const feed = await getFeed();
+const all = await allListings();
+const used = new Set<string>();
+const hero = pick(feed.sale, ['5490 Stadium', '3270 Highway A1A'], used);
+const rest = all.filter((l) => l.url !== hero?.url);
+const want = { sale: 3, lease: 2, land: 1 } as Record<string, number>;
+const firstPass = rest.filter((l) => want[l.kind]-- > 0);
+const grid = [...firstPass, ...rest.filter((l) => !firstPass.includes(l))].slice(0, 6);
+const tour = all.slice(0, 6);
+const blurbs: Record<string, string> = {
+  Melbourne: 'Downtown retail, airport-area office and industrial corridors',
+  'Merritt Island': 'Between the Banana and Indian rivers',
+  'Palm Bay': "Brevard's largest city",
+  Rockledge: 'US-1 frontage and room to build',
+  Cocoa: 'Historic village streets and the US-1 corridor',
+  'Melbourne Beach': 'Beachside, along A1A',
+};
+const towns = townPhotos(all, cities.filter((c) => blurbs[c.name]), 4, used);
+const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], used);
+---
+
+<DesignShell title="M · Modern">
+  <div class="m">
+    <header class="top">
+      <a href="/designs/m/" class="logo"><img src="/img/cc-logo-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+      <nav aria-label="Main">
+        <a href="/properties-for-sale/">For sale</a>
+        <a href="/properties-for-lease/">For lease</a>
+        <a href="/list-with-curri-commercial/">Selling</a>
+        <a href="/about-us/">Our office</a>
+      </nav>
+      <div class="top-r">
+        <a href="#write">Write to us</a>
+        <a href={business.phoneHref}>{business.phone}</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      {hero && <img class="hero-img" src={hero.photo} alt="" fetchpriority="high" referrerpolicy="no-referrer" />}
+      <div class="hero-in">
+        <p class="eyebrow">Commercial real estate · Brevard County, Florida</p>
+        <h1>Commercial property, bought, sold and leased.</h1>
+        <p class="lede">Curri Commercial represents buyers, sellers, tenants and landlords from Titusville to Palm Bay, out of a Satellite Beach office that has worked this coast since 2003.</p>
+        <QuickSearch button="Search" />
+        <a class="down" href="#tour">See the slideshow <span aria-hidden="true">↓</span></a>
+      </div>
+      {hero && <a class="pictured" href={hero.url}>Pictured: {hero.address}, {hero.city} · {hero.price}</a>}
+    </section>
+
+    <section class="market">
+      <p class="ghost" aria-hidden="true">On the market</p>
+      <p class="eyebrow">On the market</p>
+      <h2>Commercial property for sale and lease on the Space Coast</h2>
+      <ul class="grid">
+        {grid.map((l) => (
+          <li data-reveal>
+            <a href={l.url}>
+              <span class="ph"><img src={l.photo} alt={`${l.address}, ${l.city}`} loading="lazy" referrerpolicy="no-referrer" /><span class="badge">{kindLabel[l.kind]}</span></span>
+              <span class="price">{l.price}</span>
+              <span class="addr">{l.address}</span>
+              <span class="city">{placeLabel(l)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="line-link" href={idxUrl('/idx/results/listings')}>See every listing on the market</a>
+      <p class="fine">Listing photos and data courtesy of Space Coast MLS via IDX Broker. Information is deemed reliable but not guaranteed.</p>
+    </section>
+
+    <section class="tour" id="tour" aria-label="Slideshow of current listings">
+      <div class="slides" aria-hidden="true">
+        {tour.map((l, i) => <img src={l.photo} alt="" class={i === 0 ? 'on' : ''} loading={i === 0 ? 'eager' : 'lazy'} referrerpolicy="no-referrer" />)}
+      </div>
+      <div class="tour-in">
+        <p class="eyebrow">A short slideshow</p>
+        <h2>Storefronts, bays and acreage.</h2>
+        <p>What we're marketing right now, one listing at a time.</p>
+        <button class="play" type="button" aria-pressed="true" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" /><path class="i-play" d="M8 5l11 7-11 7z" /></svg></button>
+      </div>
+    </section>
+
+    <section class="towns">
+      <div class="towns-head">
+        <div>
+          <p class="eyebrow">Four towns</p>
+          <h2>One county, four very different markets.</h2>
+        </div>
+        <a class="line-link light" href="/brevard-county-commercial-real-estate/">Browse every area</a>
+      </div>
+      <ol class="track">
+        {towns.map((t, i) => (
+          <li>
+            <a href={`/${t.slug}-commercial-real-estate/`}>
+              <img src={t.l.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="tn">{t.name}</span>
+              <span class="tb">{blurbs[t.name]}</span>
+              <span class="tp">Pictured: {t.l.address}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="studio">
+      {portrait && (
+        <figure>
+          <img src={portrait.photo} alt={`${portrait.address}, ${portrait.city}`} loading="lazy" referrerpolicy="no-referrer" />
+          <figcaption><a href={portrait.url}>{portrait.address}, {portrait.city}</a> · {kindLabel[portrait.kind]}</figcaption>
+        </figure>
+      )}
+      <div>
+        <p class="eyebrow">The office</p>
+        <h2>Building value in partnership. Nothing extra.</h2>
+        <p>Curri Commercial is a division of Curri Properties and part of Realty World. Our team brings more than 50 years of combined experience and manages over $400 million in assets for owners across Brevard.</p>
+        <p>Sales, leasing, property management and consulting all run out of one office at {business.address.street} in {business.address.city}.</p>
+        <div class="links">
+          <a class="line-link" href="/real-estate-advisors/">Meet the team</a>
+          <a class="line-link" href="/list-with-curri-commercial/">Get a free appraisal</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="write" id="write">
+      <div>
+        <p class="eyebrow">Correspondence</p>
+        <h2>Tell us what you're looking for.</h2>
+        <p>Buying, selling, leasing or just curious about a building or a street? Write to the office or call, and we'll take it from there.</p>
+        <a class="tel" href={business.phoneHref}>{business.phone}</a>
+      </div>
+      <form action={`mailto:${business.email}`} method="post" enctype="text/plain">
+        <label>First name<input name="first" autocomplete="given-name" /></label>
+        <label>Last name<input name="last" autocomplete="family-name" /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" /></label>
+        <label>Phone<input name="phone" type="tel" autocomplete="tel" /></label>
+        <label class="wide">I'm looking to
+          <select name="goal"><option>Buy property</option><option>Lease space</option><option>Sell property</option><option>Lease out my space</option><option>Just exploring</option></select>
+        </label>
+        <label class="wide">Message<textarea name="message" rows="3"></textarea></label>
+        <button type="submit">Send message</button>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <div>
+        <strong>Curri Commercial</strong>
+        <p>{business.legalLine}<br />{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}</p>
+      </div>
+      <div><h3>Explore</h3><a href="/properties-for-sale/">For sale</a><a href="/properties-for-lease/">For lease</a><a href="/lots-and-land-for-sale/">Land</a><a href="/blog/">Blog</a></div>
+      <div><h3>Areas</h3>{towns.map((t) => <a href={`/${t.slug}-commercial-real-estate/`}>{t.name}</a>)}</div>
+      <div><h3>Reach us</h3><a href={business.phoneHref}>{business.phone}</a><a href={`mailto:${business.email}`}>{business.email}</a></div>
+    </footer>
+  </div>
+</DesignShell>
+
+<script>
+  const slides = [...document.querySelectorAll<HTMLImageElement>('.slides img')];
+  const btn = document.querySelector<HTMLButtonElement>('.play');
+  let i = 0;
+  let timer: number | undefined;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => { timer = window.setInterval(() => { slides[i].classList.remove('on'); i = (i + 1) % slides.length; slides[i].classList.add('on'); }, 4200); };
+  const stop = () => { clearInterval(timer); timer = undefined; };
+  if (slides.length > 1 && !reduce) start(); else btn?.setAttribute('aria-pressed', 'false');
+  btn?.addEventListener('click', () => {
+    const on = btn.getAttribute('aria-pressed') === 'true';
+    on ? stop() : start();
+    btn.setAttribute('aria-pressed', String(!on));
+    btn.setAttribute('aria-label', on ? 'Play slideshow' : 'Pause slideshow');
+  });
+</script>
+
+<style>
+  .m {
+    --cream: #f4eee7; --sand: #ebe1d6; --esp: #2a201b; --esp-2: #251d18; --ink: #1d1612; --mute: #6f625a; --line: rgb(42 32 27 / 0.18);
+    font-family: 'Work Sans Variable', system-ui, sans-serif; font-weight: 350; font-size: 17px; line-height: 1.65;
+    background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip;
+  }
+  a { color: inherit; }
+  h1, h2, h3, .eyebrow, .ghost { font-family: 'Archivo Narrow Variable', 'Arial Narrow', sans-serif; text-transform: uppercase; margin: 0; }
+  h1, h2 { font-weight: 500; line-height: 0.98; letter-spacing: -0.005em; }
+  .eyebrow { font-size: 13px; font-weight: 500; letter-spacing: 0.24em; color: var(--mute); margin-bottom: 16px; }
+  .line-link { display: inline-block; font-family: 'Archivo Narrow Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.18em; font-size: 14px; font-weight: 600; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid currentColor; transition: letter-spacing 0.3s ease, opacity 0.2s; }
+  .line-link:hover { letter-spacing: 0.24em; }
+
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 36px; padding: 22px clamp(20px, 4vw, 60px); color: #fff; font-family: 'Archivo Narrow Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.16em; font-size: 14px; font-weight: 500; }
+  .logo img { height: 50px; width: auto; display: block; border-radius: 3px; }
+  .top nav, .top-r { display: flex; gap: 30px; }
+  .top-r { margin-left: auto; }
+  .top a { text-decoration: none; }
+  .top nav a:hover, .top-r a:hover { opacity: 0.7; }
+
+  .hero { position: relative; box-sizing: border-box; min-height: 92svh; display: grid; align-items: end; padding: 150px clamp(20px, 4vw, 60px) 72px; color: #fff; overflow: hidden; background: var(--esp); }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); animation: drift 14s ease-out both; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 14 10 / 0.55), rgb(20 14 10 / 0.15) 35%, rgb(20 14 10 / 0.75)); }
+  @keyframes drift { from { transform: scale(1.1); } }
+  .hero-in { position: relative; z-index: 2; max-width: 980px; }
+  .hero .eyebrow { color: rgb(255 255 255 / 0.85); }
+  h1 { font-size: clamp(48px, 7.4vw, 112px); }
+  .lede { max-width: 58ch; margin: 22px 0 28px; color: rgb(255 255 255 / 0.88); }
+  .hero :global(.qs) { display: flex; flex-wrap: wrap; align-items: stretch; max-width: 640px; background: var(--cream); color: var(--ink); }
+  .hero :global(.qs-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hero :global(.qs select) { flex: 1 1 260px; border: 0; background: transparent; font: inherit; color: inherit; padding: 16px 18px; }
+  .hero :global(.qs button) { border: 0; background: var(--esp); color: #fff; font: 600 14px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; padding: 0 30px; min-height: 54px; cursor: pointer; transition: background 0.2s; }
+  .hero :global(.qs button:hover) { background: #000; }
+  .down { display: inline-block; margin-top: 26px; font-family: 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; font-size: 14px; text-decoration: none; }
+  .down span { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(4px); } }
+  .pictured { position: absolute; z-index: 2; right: clamp(20px, 4vw, 60px); bottom: 26px; font-size: 13px; letter-spacing: 0.04em; color: rgb(255 255 255 / 0.8); text-decoration: none; }
+  .pictured:hover { color: #fff; text-decoration: underline; }
+
+  .market { position: relative; padding: clamp(90px, 11vw, 160px) clamp(20px, 4vw, 60px) 90px; overflow: hidden; }
+  .ghost { position: absolute; top: clamp(24px, 4vw, 60px); left: -0.04em; font-size: clamp(120px, 19vw, 300px); line-height: 1; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgb(42 32 27 / 0.16); pointer-events: none; font-weight: 600; }
+  .market h2, .towns h2, .studio h2, .write h2 { font-size: clamp(38px, 4.6vw, 68px); max-width: 20ch; position: relative; }
+  .grid { list-style: none; margin: 56px 0 44px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 28px; position: relative; }
+  .grid a { display: grid; gap: 2px; text-decoration: none; }
+  .ph { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; margin-bottom: 14px; background: var(--sand); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  .grid a:hover .ph img { transform: scale(1.05); }
+  .badge { position: absolute; top: 12px; left: 12px; font: 600 11px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; background: rgb(244 238 231 / 0.92); padding: 5px 10px; }
+  .price { font-family: 'Archivo Narrow Variable', sans-serif; font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .addr { font-weight: 450; }
+  .city { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
+  .fine { font-size: 12px; color: var(--mute); max-width: 80ch; margin: 28px 0 0; }
+
+  .tour { position: relative; min-height: 86svh; display: grid; place-items: center; text-align: center; color: #fff; overflow: hidden; background: var(--esp-2); }
+  .slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 1.4s ease, transform 6s linear; }
+  .slides img.on { opacity: 1; transform: scale(1); }
+  .tour::after { content: ''; position: absolute; inset: 0; background: rgb(20 14 10 / 0.5); }
+  .tour-in { position: relative; z-index: 2; padding: 40px 20px; }
+  .tour .eyebrow { color: rgb(255 255 255 / 0.8); }
+  .tour h2 { font-size: clamp(44px, 6.6vw, 100px); max-width: 14ch; margin-inline: auto; }
+  .tour p:not(.eyebrow) { margin: 18px auto 30px; max-width: 40ch; }
+  .play { width: 66px; height: 66px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.7); background: rgb(255 255 255 / 0.08); color: #fff; cursor: pointer; display: inline-grid; place-items: center; transition: background 0.2s, transform 0.2s; }
+  .play:hover { background: rgb(255 255 255 / 0.2); transform: scale(1.06); }
+  .play svg { fill: currentColor; }
+  .play[aria-pressed='true'] .i-play, .play[aria-pressed='false'] .i-pause { display: none; }
+
+  .towns { background: var(--esp); color: var(--cream); padding: clamp(80px, 10vw, 140px) 0 clamp(80px, 9vw, 120px); }
+  .towns .eyebrow { color: #b9a999; }
+  .towns-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 24px; padding: 0 clamp(20px, 4vw, 60px); margin-bottom: 44px; }
+  .track { list-style: none; margin: 0; padding: 0 clamp(20px, 4vw, 60px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 1fr); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .track li { scroll-snap-align: start; }
+  .track a { position: relative; display: grid; align-content: end; min-height: 440px; padding: 22px; text-decoration: none; overflow: hidden; }
+  .track img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.6s ease, transform 0.8s ease; }
+  .track a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 40%, rgb(20 14 10 / 0.85)); }
+  .track a:hover img { filter: grayscale(0); transform: scale(1.04); }
+  .track span { position: relative; z-index: 2; }
+  .n { position: absolute !important; top: 20px; left: 22px; font: 500 14px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; }
+  .tn { font: 500 30px 'Archivo Narrow Variable', sans-serif; text-transform: uppercase; }
+  .tb { font-size: 15px; opacity: 0.85; }
+  .tp { font-size: 12px; opacity: 0.6; margin-top: 6px; }
+
+  .studio { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(32px, 6vw, 100px); align-items: center; padding: clamp(90px, 11vw, 150px) clamp(20px, 4vw, 60px); }
+  .studio figure { margin: 0; }
+  .studio figure img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1); display: block; }
+  .studio figcaption { font-size: 13px; color: var(--mute); margin-top: 10px; }
+  .studio p:not(.eyebrow) { max-width: 52ch; color: #3e322b; }
+  .links { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 30px; }
+
+  .write { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); padding: clamp(80px, 10vw, 140px) clamp(20px, 4vw, 60px); background: var(--sand); }
+  .write p:not(.eyebrow) { max-width: 42ch; color: #3e322b; }
+  .tel { font: 500 22px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.06em; text-decoration: none; }
+  .write form { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; align-content: start; }
+  .write label { display: grid; gap: 6px; font: 500 12px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
+  .write .wide { grid-column: 1 / -1; }
+  .write input, .write select, .write textarea { font: 400 17px 'Work Sans Variable', sans-serif; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid rgb(42 32 27 / 0.4); padding: 8px 0; border-radius: 0; transition: border-color 0.2s; }
+  .write input:focus, .write select:focus, .write textarea:focus { outline: none; border-bottom-color: var(--ink); border-bottom-width: 2px; }
+  .write button { justify-self: start; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 600 14px 'Archivo Narrow Variable', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 30px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .write button:hover { background: var(--ink); color: var(--cream); }
+
+  .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; padding: 64px clamp(20px, 4vw, 60px) 120px; background: var(--esp-2); color: #d8ccc0; font-size: 15px; }
+  .foot strong { font: 500 22px 'Archivo Narrow Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; }
+  .foot h3 { font-size: 13px; letter-spacing: 0.2em; color: #a8968a; margin-bottom: 12px; font-weight: 500; }
+  .foot div > a { display: block; text-decoration: none; padding: 3px 0; }
+  .foot a:hover { color: #fff; }
+
+  .m :global([data-reveal]) { opacity: 0; transform: translateY(22px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  .m :global([data-reveal].is-in) { opacity: 1; transform: none; }
+  .m :focus-visible { outline: 2px solid #2ea3f2; outline-offset: 3px; }
+
+  @media (max-width: 980px) {
+    .top nav { display: none; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .studio, .write { grid-template-columns: 1fr; }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+  }
+  @media (max-width: 600px) {
+    .top { gap: 16px; }
+    .top-r a:first-child { display: none; }
+    .logo img { height: 40px; }
+    .hero { padding-bottom: 80px; }
+    .grid { grid-template-columns: 1fr; }
+    .write form { grid-template-columns: 1fr; }
+    .track a { min-height: 380px; }
+    .pictured { left: 20px; }
+  }
+  .hero-in, .panel, .pic { min-width: 0; }
+  .hero :global(.qs select) { min-width: 0; width: 100%; text-overflow: ellipsis; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-img, .down span { animation: none; }
+    .slides img { transition: none; }
+    .m :global([data-reveal]) { opacity: 1; transform: none; transition: none; }
+  }
+</style>

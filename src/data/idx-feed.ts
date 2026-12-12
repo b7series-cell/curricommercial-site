@@ -91,14 +91,30 @@ export const placeLabel = (l: Listing) => [l.city, l.zip].filter(Boolean).join('
 /**
  * Pick a listing for a photo slot: the first still-listed one whose address
  * starts with a preferred address (photos that read well large), otherwise the
- * next unused Brevard listing. `used` keeps one listing from filling two slots.
+ * next unused Brevard listing (never one outside Brevard). `used` keeps one listing from filling two slots.
  */
 export function pick(list: Listing[], prefer: string[], used = new Set<string>()): Listing | undefined {
-  const free = list.filter((l) => !used.has(l.url) && !/pending|contract/i.test(l.status));
-  const hit =
-    prefer.map((p) => free.find((l) => l.address.toLowerCase().startsWith(p.toLowerCase()))).find(Boolean) ??
-    free.find(inBrevard) ??
-    free[0];
+  const free = list.filter((l) => !used.has(l.url) && !/pending|contract/i.test(l.status) && inBrevard(l));
+  const hit = prefer.map((p) => free.find((l) => l.address.toLowerCase().startsWith(p.toLowerCase()))).find(Boolean) ?? free[0];
   if (hit) used.add(hit.url);
   return hit;
 }
+
+/** Every live Brevard listing: sale, then lease, then land. */
+export async function allListings() {
+  const f = await getFeed();
+  return [...f.sale, ...f.lease, ...f.land].filter((l) => inBrevard(l) && !/pending|contract/i.test(l.status));
+}
+
+/** For town cards: the first `n` towns (in the order given) that have a listing of Curri's to picture. */
+export function townPhotos<T extends { name: string }>(list: Listing[], towns: T[], n: number, used = new Set<string>()) {
+  const out: (T & { l: Listing })[] = [];
+  for (const t of towns) {
+    const l = list.find((x) => x.city === t.name && !used.has(x.url));
+    if (l) { used.add(l.url); out.push({ ...t, l }); }
+    if (out.length === n) break;
+  }
+  return out;
+}
+
+export const kindLabel: Record<Listing['kind'], string> = { sale: 'For sale', lease: 'For lease', land: 'Land' };

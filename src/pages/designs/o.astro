@@ -1,0 +1,376 @@
+---
+// Direction O: Cinematic. Modeled on the "Cinematic" layout in Real Geeks' Alfred gallery: near-black
+// ground, warm copper, photos graded toward sepia, a giant thin-serif name over the hero, a ghost
+// word behind one large featured listing, tall area cards and a big closing line. Italiana + DM Sans.
+// Every photo is one of Curri's own listings (src/data/idx-feed.ts). No photos of people.
+import '@fontsource/italiana';
+import '@fontsource-variable/dm-sans';
+import DesignShell from '../../layouts/DesignShell.astro';
+import QuickSearch from '../../components/QuickSearch.astro';
+import { business, cities, blogPosts, idxUrl } from '../../data/site';
+import { allListings, getFeed, pick, townPhotos, kindLabel, placeLabel } from '../../data/idx-feed';
+
+const feed = await getFeed();
+const all = await allListings();
+const used = new Set<string>();
+const hero = pick(feed.lease, ['1865 N Wickham', '890 N Banana'], used);
+const lead = pick(feed.sale, ['5490 Stadium', '3270 Highway A1A'], used);
+const more = all.filter((l) => !used.has(l.url)).slice(0, 4);
+more.forEach((l) => used.add(l.url));
+const band = pick(feed.lease, ['3270 S Highway A1A', '1865 N Wickham'], used);
+const team = pick(all, ['2280 Harris', '3412 S Washington', '113 Park'], used);
+const blurbs: Record<string, string> = {
+  Melbourne: 'Downtown, the airport and the industrial corridors',
+  'Merritt Island': 'Between the Banana and Indian rivers',
+  Rockledge: 'US-1 frontage and room to build',
+  'Palm Bay': "Brevard's largest city",
+  Cocoa: 'Historic village streets and US-1',
+  'Melbourne Beach': 'Beachside, along A1A',
+};
+const towns = townPhotos(all, cities.filter((c) => blurbs[c.name]), 4, used);
+const tileA = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], used);
+const tileB = pick(feed.land, ['00 S John Rodes', '00 Pluckebaum'], used);
+const closer = pick(all, ['3412 S Washington', '1069 Cheney', '119 S Park'], used);
+const stats = [
+  { v: '$400M+', l: 'In assets we manage' },
+  { v: '50+', l: 'Years of combined experience' },
+  { v: '19', l: 'Communities we cover' },
+  { v: '2003', l: 'On the Space Coast since' },
+];
+const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+
+<DesignShell title="O · Cinematic">
+  <div class="o">
+    <header class="top">
+      <a href="/designs/o/" class="logo"><img src="/img/cc-logo-900.png" alt="Realty World Curri Commercial" width="900" height="379" /></a>
+      <nav aria-label="Main">
+        <a href="/properties-for-sale/">For sale</a>
+        <a href="/properties-for-lease/">For lease</a>
+        <a href="/lots-and-land-for-sale/">Land</a>
+      </nav>
+      <div class="top-r">
+        <a href="#visit">Private showing</a>
+        <a href={business.phoneHref}>{business.phone}</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      {hero && <img class="hero-img" src={hero.photo} alt="" fetchpriority="high" referrerpolicy="no-referrer" />}
+      <div class="hero-in">
+        <p class="eyebrow">Titusville · Cocoa · Melbourne · Palm Bay · the beaches</p>
+        <h1>Curri Commercial</h1>
+        <p class="lede">Commercial property for sale and lease, and the people who know it, across Brevard County.</p>
+        <QuickSearch button="Search" />
+      </div>
+      <span class="scroll" aria-hidden="true"></span>
+    </section>
+
+    <section class="feature">
+      <p class="ghost" aria-hidden="true">On the coast</p>
+      <p class="eyebrow">On the market</p>
+      <h2>Property along the Space Coast</h2>
+      {lead && (
+        <a class="lead" href={lead.url} data-reveal>
+          <span class="ph"><img src={lead.photo} alt={`${lead.address}, ${lead.city}`} loading="lazy" referrerpolicy="no-referrer" /><span class="tag">{kindLabel[lead.kind]}</span></span>
+          <span class="lead-txt">
+            <span class="price">{lead.price}</span>
+            <span class="addr">{lead.address}</span>
+            <span class="city">{placeLabel(lead)}</span>
+            <span class="go">View the listing</span>
+          </span>
+        </a>
+      )}
+      <ul class="grid">
+        {more.map((l) => (
+          <li data-reveal>
+            <a href={l.url}>
+              <span class="ph"><img src={l.photo} alt={`${l.address}, ${l.city}`} loading="lazy" referrerpolicy="no-referrer" /><span class="tag">{kindLabel[l.kind]}</span></span>
+              <span class="price">{l.price}</span>
+              <span class="addr">{l.address}</span>
+              <span class="city">{placeLabel(l)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="center"><a class="ghost-btn" href={idxUrl('/idx/results/listings')}>See every listing</a></div>
+      <p class="fine">Listing photos and data courtesy of Space Coast MLS via IDX Broker. Information deemed reliable but not guaranteed.</p>
+    </section>
+
+    <section class="stats">
+      {band && <img src={band.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+      <ul>{stats.map((s) => <li data-reveal><span class="v">{s.v}</span><span class="l">{s.l}</span></li>)}</ul>
+    </section>
+
+    <section class="team">
+      {team && (
+        <figure data-reveal>
+          <img src={team.photo} alt={`${team.address}, ${team.city}`} loading="lazy" referrerpolicy="no-referrer" />
+          <figcaption><a href={team.url}>{team.address}, {team.city}</a></figcaption>
+        </figure>
+      )}
+      <div>
+        <p class="eyebrow">Meet the office</p>
+        <h2>We sell the building, and everything around it.</h2>
+        <p>Curri Commercial is a small Satellite Beach team inside Curri Properties and Realty World. We represent buyers, sellers, tenants and landlords, and manage more than $400 million in assets for owners across Brevard.</p>
+        <p>John Curri, Gene Artusa and David Zima cover sales, leasing, management and consulting from one office.</p>
+        <div class="btns">
+          <a class="ghost-btn" href="/real-estate-advisors/">Get to know the team</a>
+          <a class="ghost-btn" href="#visit">Book a showing</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="towns">
+      <div class="head">
+        <div><p class="eyebrow">Four addresses</p><h2>Know the town before you know the building.</h2></div>
+        <a class="line" href="/brevard-county-commercial-real-estate/">Every area</a>
+      </div>
+      <ul>
+        {towns.map((t) => (
+          <li data-reveal>
+            <a href={`/${t.slug}-commercial-real-estate/`}>
+              <img src={t.l.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <span class="tn">{t.name}</span>
+              <span class="tb">{blurbs[t.name]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="line-big">
+      {closer && <img src={closer.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+      <p data-reveal>Building value in partnership, one Brevard property at a time.</p>
+    </section>
+
+    <section class="tiles">
+      {tileA && (
+        <a class="tile" href={idxUrl('/i/commercial-for-lease')} data-reveal>
+          <img src={tileA.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <span class="t">Find the space worth waiting for</span>
+          <span class="s">Search space for lease</span>
+        </a>
+      )}
+      {tileB && (
+        <a class="tile" href="/lots-and-land-for-sale/" data-reveal>
+          <img src={tileB.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <span class="t">See the land before it's built on</span>
+          <span class="s">Lots and land for sale</span>
+        </a>
+      )}
+      <form class="value" action="/list-with-curri-commercial/" method="get" data-reveal>
+        <p class="eyebrow">Sell</p>
+        <h3>What would your property bring today?</h3>
+        <p>A private opinion of value from a local advisor, not an algorithm.</p>
+        <label for="o-addr">Property address</label>
+        <input id="o-addr" name="address" placeholder="Street, city" autocomplete="street-address" />
+        <button type="submit">Get started</button>
+      </form>
+    </section>
+
+    <section class="journal">
+      <div class="head">
+        <div><p class="eyebrow">The journal</p><h2>Notes on buying commercial property</h2></div>
+        <a class="line" href="/blog/">Read the journal</a>
+      </div>
+      <ul>
+        {blogPosts.slice(0, 3).map((p) => (
+          <li data-reveal><a href={`/${p.slug}/`}><span class="pd">{fmt(p.date)}</span><span class="pt">{p.title}</span><span class="go">Read</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="visit" id="visit">
+      <div>
+        <p class="eyebrow">Private showings</p>
+        <h2>Let's see it in person.</h2>
+        <p>Tell us what you're after, or what you own, and the right person from the office will call you back.</p>
+        <a class="tel" href={business.phoneHref}>{business.phone}</a>
+      </div>
+      <form action={`mailto:${business.email}`} method="post" enctype="text/plain">
+        <label>First name<input name="first" autocomplete="given-name" /></label>
+        <label>Last name<input name="last" autocomplete="family-name" /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" /></label>
+        <label>Phone<input name="phone" type="tel" autocomplete="tel" /></label>
+        <label class="wide">Message<textarea name="message" rows="3"></textarea></label>
+        <button type="submit">Send to Curri Commercial</button>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <div><strong>Curri Commercial</strong><p>{business.legalLine}<br />{business.address.street}, {business.address.city}, {business.address.state} {business.address.zip}</p></div>
+      <div><h3>Areas</h3>{towns.map((t) => <a href={`/${t.slug}-commercial-real-estate/`}>{t.name}</a>)}</div>
+      <div><h3>Property</h3><a href="/properties-for-sale/">For sale</a><a href="/properties-for-lease/">For lease</a><a href="/lots-and-land-for-sale/">Land</a></div>
+      <div><h3>Reach us</h3><a href={business.phoneHref}>{business.phone}</a><a href={`mailto:${business.email}`}>{business.email}</a></div>
+    </footer>
+  </div>
+</DesignShell>
+
+<style>
+  .o {
+    --bg: #141414; --bg-2: #0b0b0c; --card: #1b1b1c; --ink: #f5f3ef; --mute: #a39d95; --copper: #c4875c; --copper-2: #e0a77c; --line: rgb(245 243 239 / 0.14);
+    font-family: 'DM Sans Variable', system-ui, sans-serif; font-weight: 350; font-size: 16.5px; line-height: 1.7; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip;
+  }
+  .o ::selection { background: var(--copper); color: #000; }
+  a { color: inherit; }
+  h1, h2, h3, .ghost { font-family: 'Italiana', 'Didot', serif; font-weight: 400; margin: 0; line-height: 1.08; }
+  .eyebrow { margin: 0 0 16px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--copper-2); }
+  .o img { filter: sepia(0.28) saturate(0.85) brightness(0.9); }
+  .line { font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--copper); padding-bottom: 5px; }
+  .line:hover { color: var(--copper-2); }
+  .ghost-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid rgb(245 243 239 / 0.4); font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; transition: border-color 0.25s, background 0.25s, color 0.25s; }
+  .ghost-btn:hover { border-color: var(--copper); background: var(--copper); color: #111; }
+  .head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 20px; margin-bottom: 40px; }
+  .head h2, .feature h2, .team h2, .visit h2 { font-size: clamp(38px, 4.4vw, 64px); max-width: 17ch; }
+
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 34px; padding: 22px clamp(20px, 4vw, 56px); font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+  .logo img { height: 48px; width: auto; display: block; border-radius: 3px; filter: none; }
+  .top nav, .top-r { display: flex; gap: 28px; }
+  .top-r { margin-left: auto; }
+  .top a { text-decoration: none; }
+  .top nav a:hover, .top-r a:hover { color: var(--copper-2); }
+
+  .hero { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 140px 20px 110px; box-sizing: border-box; overflow: hidden; background: var(--bg-2); }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(0.55) saturate(0.7) brightness(0.55) !important; animation: push 20s ease-out both; }
+  @keyframes push { from { transform: scale(1.15); } }
+  .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgb(11 11 12 / 0.15), rgb(11 11 12 / 0.75)); }
+  .hero-in { position: relative; z-index: 2; max-width: 1100px; }
+  h1 { font-size: clamp(62px, 10.5vw, 170px); line-height: 0.95; letter-spacing: 0.01em; animation: rise 1.6s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); letter-spacing: 0.08em; } }
+  .lede { max-width: 48ch; margin: 22px auto 34px; color: rgb(245 243 239 / 0.82); animation: fade 1.2s ease 0.5s both; }
+  @keyframes fade { from { opacity: 0; } }
+  .hero :global(.qs) { display: flex; max-width: 600px; margin: 0 auto; background: rgb(20 20 20 / 0.75); border: 1px solid var(--line); backdrop-filter: blur(10px); animation: fade 1.2s ease 0.7s both; }
+  .hero :global(.qs-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hero :global(.qs select) { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; padding: 16px 18px; }
+  .hero :global(.qs select option) { color: #111; }
+  .hero :global(.qs button) { border: 0; background: var(--copper); color: #111; font: 700 12px 'DM Sans Variable', sans-serif; letter-spacing: 0.24em; text-transform: uppercase; padding: 0 28px; min-height: 56px; cursor: pointer; transition: background 0.2s; }
+  .hero :global(.qs button:hover) { background: var(--copper-2); }
+  .scroll { position: absolute; z-index: 2; left: 50%; bottom: 28px; width: 1px; height: 56px; background: linear-gradient(var(--copper), transparent); animation: drip 2.2s ease-in-out infinite; }
+  @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  .feature { position: relative; padding: clamp(100px, 12vw, 170px) clamp(20px, 4vw, 56px) 90px; overflow: hidden; }
+  .ghost { position: absolute; top: clamp(30px, 4vw, 60px); left: -0.03em; font-size: clamp(110px, 17vw, 270px); white-space: nowrap; color: rgb(245 243 239 / 0.045); pointer-events: none; line-height: 1; }
+  .feature h2 { position: relative; margin-bottom: 44px; }
+  .lead { display: grid; grid-template-columns: 1.7fr 1fr; gap: 36px; align-items: end; text-decoration: none; margin-bottom: 48px; position: relative; }
+  .ph { position: relative; display: block; overflow: hidden; background: var(--card); }
+  .lead .ph { aspect-ratio: 16 / 10; }
+  .grid .ph { aspect-ratio: 4 / 3; margin-bottom: 14px; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.7,.2,1), filter 0.6s; }
+  a:hover .ph img { transform: scale(1.04); filter: sepia(0.05) saturate(1) brightness(1); }
+  .tag { position: absolute; top: 14px; left: 14px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; padding: 6px 10px; background: rgb(11 11 12 / 0.7); border: 1px solid var(--line); }
+  .lead-txt { display: grid; gap: 4px; padding-bottom: 8px; }
+  .lead .price { font: 400 clamp(40px, 4vw, 60px) 'Italiana', serif; color: var(--copper-2); }
+  .lead .addr { font-size: 20px; }
+  .city { font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mute); }
+  .go { margin-top: 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; border-bottom: 1px solid var(--copper); justify-self: start; padding-bottom: 4px; }
+  .grid { position: relative; list-style: none; margin: 0 0 44px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .grid a { display: grid; gap: 2px; text-decoration: none; }
+  .grid .price { font: 400 28px 'Italiana', serif; color: var(--copper-2); }
+  .center { text-align: center; }
+  .fine { font-size: 12px; color: var(--mute); margin: 30px 0 0; text-align: center; }
+
+  .stats { position: relative; padding: clamp(80px, 9vw, 120px) clamp(20px, 4vw, 56px); overflow: hidden; background: var(--bg-2); }
+  .stats img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; }
+  .stats ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+  .stats li + li { border-left: 1px solid var(--line); }
+  .v { display: block; font: 400 clamp(44px, 5vw, 76px) 'Italiana', serif; }
+  .l { font-size: 11px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; color: var(--copper-2); }
+
+  .team { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 6vw, 100px); align-items: center; padding: clamp(100px, 12vw, 160px) clamp(20px, 4vw, 56px); }
+  .team figure { margin: 0; padding: 12px; border: 1px solid var(--line); }
+  .team figure img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .team figcaption { font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+  .team h2 { margin-bottom: 22px; }
+  .team p:not(.eyebrow) { color: #cfc9c0; max-width: 54ch; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+  .towns { padding: clamp(80px, 10vw, 130px) clamp(20px, 4vw, 56px); background: var(--bg-2); }
+  .towns ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .towns li a { position: relative; display: grid; align-content: end; aspect-ratio: 3 / 4.4; padding: 22px; text-decoration: none; overflow: hidden; border: 1px solid var(--line); }
+  .towns img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s ease, filter 0.6s; }
+  .towns li a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(11 11 12 / 0.1) 30%, rgb(11 11 12 / 0.88)); }
+  .towns a:hover img { transform: scale(1.06); }
+  .towns span { position: relative; z-index: 2; }
+  .tn { font: 400 34px 'Italiana', serif; }
+  .tb { font-size: 13.5px; color: #d4cdc3; }
+
+  .line-big { position: relative; display: grid; place-items: center; min-height: 72svh; padding: 100px clamp(20px, 6vw, 120px); text-align: center; overflow: hidden; }
+  .line-big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; }
+  .line-big p { position: relative; font: 400 clamp(36px, 5vw, 76px) 'Italiana', serif; line-height: 1.15; max-width: 20ch; margin: 0; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 18px; padding: clamp(80px, 10vw, 130px) clamp(20px, 4vw, 56px) 0; }
+  .tile { position: relative; display: grid; align-content: end; min-height: 440px; padding: 26px; text-decoration: none; overflow: hidden; border: 1px solid var(--line); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s ease; }
+  .tile::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 35%, rgb(11 11 12 / 0.85)); }
+  .tile:hover img { transform: scale(1.05); }
+  .tile span { position: relative; z-index: 2; }
+  .tile .t { font: 400 clamp(28px, 2.6vw, 38px) 'Italiana', serif; line-height: 1.1; max-width: 13ch; }
+  .tile .s { margin-top: 12px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--copper-2); }
+  .value { display: grid; align-content: center; gap: 10px; padding: 30px; background: var(--card); border: 1px solid var(--line); }
+  .value h3 { font-size: clamp(30px, 2.8vw, 40px); }
+  .value p:not(.eyebrow) { margin: 0 0 8px; color: var(--mute); font-size: 15px; }
+  .value label { font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--mute); }
+  .value input { font: inherit; color: var(--ink); padding: 14px; border: 1px solid var(--line); background: var(--bg); }
+  .value input:focus { outline: 2px solid var(--copper); outline-offset: 0; }
+  .value button { border: 0; background: var(--copper); color: #111; font: 700 12px 'DM Sans Variable', sans-serif; letter-spacing: 0.24em; text-transform: uppercase; min-height: 50px; cursor: pointer; transition: background 0.2s; }
+  .value button:hover { background: var(--copper-2); }
+
+  .journal { padding: clamp(80px, 10vw, 130px) clamp(20px, 4vw, 56px); }
+  .journal ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .journal a { display: grid; grid-template-columns: 200px 1fr auto; gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding 0.3s, color 0.25s; }
+  .journal a:hover { padding-left: 12px; color: var(--copper-2); }
+  .pd { font-size: 13px; color: var(--mute); }
+  .pt { font: 400 clamp(24px, 2.4vw, 34px) 'Italiana', serif; line-height: 1.2; }
+  .journal .go { margin: 0; }
+
+  .visit { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); padding: clamp(80px, 10vw, 130px) clamp(20px, 4vw, 56px); background: var(--bg-2); border-top: 1px solid var(--line); }
+  .visit h2 { margin-bottom: 16px; }
+  .visit p:not(.eyebrow) { color: var(--mute); max-width: 40ch; }
+  .tel { font: 400 30px 'Italiana', serif; text-decoration: none; color: var(--copper-2); }
+  .visit form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 30px; align-content: start; }
+  .visit label { display: grid; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--mute); }
+  .visit .wide { grid-column: 1 / -1; }
+  .visit input, .visit textarea { font: 400 16px 'DM Sans Variable', sans-serif; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid rgb(245 243 239 / 0.3); padding: 8px 0; border-radius: 0; }
+  .visit input:focus, .visit textarea:focus { outline: none; border-bottom: 2px solid var(--copper); }
+  .visit button { justify-self: start; border: 1px solid var(--copper); background: transparent; color: var(--ink); font: 600 12px 'DM Sans Variable', sans-serif; letter-spacing: 0.24em; text-transform: uppercase; padding: 18px 30px; cursor: pointer; transition: background 0.25s, color 0.25s; }
+  .visit button:hover { background: var(--copper); color: #111; }
+
+  .foot { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; padding: 60px clamp(20px, 4vw, 56px) 110px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14.5px; }
+  .foot strong { font: 400 26px 'Italiana', serif; color: var(--ink); letter-spacing: 0.04em; }
+  .foot h3 { font: 600 11px 'DM Sans Variable', sans-serif; letter-spacing: 0.26em; text-transform: uppercase; color: var(--copper-2); margin-bottom: 12px; }
+  .foot div > a { display: block; padding: 3px 0; text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+
+  .o :global([data-reveal]) { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
+  .o :global([data-reveal].is-in) { opacity: 1; transform: none; }
+  .o :focus-visible { outline: 2px solid var(--copper-2); outline-offset: 3px; }
+
+  @media (max-width: 1000px) {
+    .top nav { display: none; }
+    .lead { grid-template-columns: 1fr; gap: 18px; }
+    .grid, .towns ul { grid-template-columns: 1fr 1fr; }
+    .stats ul { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+    .stats li:nth-child(3) { border-left: 0; }
+    .team, .visit { grid-template-columns: 1fr; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .value { grid-column: 1 / -1; }
+    .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+  }
+  @media (max-width: 600px) {
+    .top-r a:first-child { display: none; }
+    .logo img { height: 40px; }
+    .grid, .tiles, .visit form { grid-template-columns: 1fr; }
+    .towns ul { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .towns li a { padding: 14px; }
+    .tn { font-size: 26px; }
+    .tile { min-height: 320px; }
+    .journal a { grid-template-columns: 1fr; gap: 4px; }
+  }
+  .hero-in, .panel, .pic { min-width: 0; }
+  .hero :global(.qs select) { min-width: 0; width: 100%; text-overflow: ellipsis; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-img, h1, .lede, .hero :global(.qs), .scroll { animation: none !important; }
+    .o :global([data-reveal]) { opacity: 1; transform: none; transition: none; }
+  }
+</style>
