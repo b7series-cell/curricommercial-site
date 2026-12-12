@@ -7,6 +7,7 @@ import '@fontsource-variable/archivo-narrow';
 import '@fontsource-variable/work-sans';
 import DesignShell from '../../layouts/DesignShell.astro';
 import QuickSearch from '../../components/QuickSearch.astro';
+import Motion from '../../components/Motion.astro';
 import { business, cities, idxUrl } from '../../data/site';
 import { allListings, getFeed, pick, townPhotos, kindLabel, placeLabel } from '../../data/idx-feed';
 
@@ -51,7 +52,7 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
       {hero && <img class="hero-img" src={hero.photo} alt="" fetchpriority="high" referrerpolicy="no-referrer" />}
       <div class="hero-in">
         <p class="eyebrow">Commercial real estate · Brevard County, Florida</p>
-        <h1>Commercial property, bought, sold and leased.</h1>
+        <h1 data-words>Commercial property, bought, sold and leased.</h1>
         <p class="lede">Curri Commercial represents buyers, sellers, tenants and landlords from Titusville to Palm Bay, out of a Satellite Beach office that has worked this coast since 2003.</p>
         <QuickSearch button="Search" />
         <a class="down" href="#tour">See the slideshow <span aria-hidden="true">↓</span></a>
@@ -60,10 +61,10 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
     </section>
 
     <section class="market">
-      <p class="ghost" aria-hidden="true">On the market</p>
+      <p class="ghost" aria-hidden="true" data-parallax="x" data-speed="-220">On the market</p>
       <p class="eyebrow">On the market</p>
-      <h2>Commercial property for sale and lease on the Space Coast</h2>
-      <ul class="grid">
+      <h2 data-words>Commercial property for sale and lease on the Space Coast</h2>
+      <ul class="grid" data-stagger>
         {grid.map((l) => (
           <li data-reveal>
             <a href={l.url}>
@@ -85,7 +86,7 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
       </div>
       <div class="tour-in">
         <p class="eyebrow">A short slideshow</p>
-        <h2>Storefronts, bays and acreage.</h2>
+        <h2 data-words>Storefronts, bays and acreage.</h2>
         <p>What we're marketing right now, one listing at a time.</p>
         <button class="play" type="button" aria-pressed="true" aria-label="Pause slideshow"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" /><path class="i-play" d="M8 5l11 7-11 7z" /></svg></button>
       </div>
@@ -95,13 +96,13 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
       <div class="towns-head">
         <div>
           <p class="eyebrow">Four towns</p>
-          <h2>One county, four very different markets.</h2>
+          <h2 data-words>One county, four very different markets.</h2>
         </div>
         <a class="line-link light" href="/brevard-county-commercial-real-estate/">Browse every area</a>
       </div>
-      <ol class="track">
+      <ol class="track" data-stagger>
         {towns.map((t, i) => (
-          <li>
+          <li data-reveal>
             <a href={`/${t.slug}-commercial-real-estate/`}>
               <img src={t.l.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
               <span class="n">{String(i + 1).padStart(2, '0')}</span>
@@ -116,14 +117,14 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
 
     <section class="studio">
       {portrait && (
-        <figure>
+        <figure data-wipe>
           <img src={portrait.photo} alt={`${portrait.address}, ${portrait.city}`} loading="lazy" referrerpolicy="no-referrer" />
           <figcaption><a href={portrait.url}>{portrait.address}, {portrait.city}</a> · {kindLabel[portrait.kind]}</figcaption>
         </figure>
       )}
       <div>
         <p class="eyebrow">The office</p>
-        <h2>Building value in partnership. Nothing extra.</h2>
+        <h2 data-words>Building value in partnership. Nothing extra.</h2>
         <p>Curri Commercial is a division of Curri Properties and part of Realty World. Our team brings more than 50 years of combined experience and manages over $400 million in assets for owners across Brevard.</p>
         <p>Sales, leasing, property management and consulting all run out of one office at {business.address.street} in {business.address.city}.</p>
         <div class="links">
@@ -136,7 +137,7 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
     <section class="write" id="write">
       <div>
         <p class="eyebrow">Correspondence</p>
-        <h2>Tell us what you're looking for.</h2>
+        <h2 data-words>Tell us what you're looking for.</h2>
         <p>Buying, selling, leasing or just curious about a building or a street? Write to the office or call, and we'll take it from there.</p>
         <a class="tel" href={business.phoneHref}>{business.phone}</a>
       </div>
@@ -163,6 +164,7 @@ const portrait = pick(feed.lease, ['107 S Park', '113 Park', '890 N Banana'], us
       <div><h3>Reach us</h3><a href={business.phoneHref}>{business.phone}</a><a href={`mailto:${business.email}`}>{business.email}</a></div>
     </footer>
   </div>
+  <Motion />
 </DesignShell>
 
 <script>

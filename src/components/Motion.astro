@@ -1,0 +1,104 @@
+---
+/**
+ * Small motion layer for the M–P homepage options. Mark up elements and it does the rest:
+ *   data-words              split text into words that rise in, one after another
+ *   data-wipe / ="side"     photo frame uncovers upward (or from the right) and settles from a zoom
+ *   data-stagger            children with data-reveal come in one after another
+ *   data-parallax="x|y"     drifts with scroll; data-speed sets how far (px across one screen)
+ *   data-count              a number counts up when seen (keeps any prefix/suffix siblings)
+ * All of it is skipped under prefers-reduced-motion: content shows at once and stays still.
+ */
+---
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Split text nodes into word spans, keeping inline tags like <em>.
+  document.querySelectorAll<HTMLElement>('[data-words]').forEach((root) => {
+    let i = 0;
+    const walk = (node: Node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          (n.textContent || '').split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(part); return; }
+            const s = document.createElement('span');
+            s.className = 'w'; s.textContent = part; s.style.setProperty('--i', String(i++));
+            frag.append(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === Node.ELEMENT_NODE) walk(n);
+      });
+    };
+    walk(root);
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((g) => {
+    [...g.children].forEach((c, i) => (c as HTMLElement).style.setProperty('--i', String(i)));
+  });
+
+  const watch = [...document.querySelectorAll<HTMLElement>('[data-words], [data-wipe], [data-count]')];
+  const count = (el: HTMLElement) => {
+    const end = Number(el.dataset.count); const from = end > 1000 ? end - 30 : 0; const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1500);
+      el.textContent = String(Math.round(from + (end - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (reduce || !('IntersectionObserver' in window)) {
+    watch.forEach((el) => el.classList.add('is-in'));
+  } else {
+    document.documentElement.classList.add('motion');
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => { const e = Number(el.dataset.count); el.textContent = String(e > 1000 ? e - 30 : 0); });
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      el.classList.add('is-in');
+      if (el.dataset.count) count(el);
+      io.unobserve(el);
+    }), { rootMargin: '0px 0px -12% 0px' });
+    watch.forEach((el) => io.observe(el));
+
+    const par = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
+    if (par.length) {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        par.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > innerHeight + 200) return;
+          const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+          const d = p * Number(el.dataset.speed || 80);
+          el.style.translate = el.dataset.parallax === 'x' ? `${d}px 0` : `0 ${d}px`;
+        });
+      };
+      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      update();
+    }
+  }
+</script>
+
+<style is:global>
+  .motion [data-words] .w { display: inline-block; opacity: 0; transform: translateY(0.45em); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 45ms); }
+  .motion [data-words].is-in .w { opacity: 1; transform: none; }
+
+  .motion [data-wipe] { clip-path: inset(100% 0 0 0); transition: clip-path 1.3s cubic-bezier(.7,0,.2,1); }
+  .motion [data-wipe='side'] { clip-path: inset(0 0 0 100%); }
+  .motion [data-wipe].is-in { clip-path: inset(0 0 0 0); }
+  .motion [data-wipe] img { scale: 1.18; transition: scale 2s cubic-bezier(.2,.7,.2,1); }
+  .motion [data-wipe].is-in img { scale: 1; }
+
+  .motion [data-stagger] > [data-reveal] { transition-delay: calc(var(--i, 0) * 110ms) !important; }
+
+  [data-parallax] { will-change: translate; }
+  img[data-parallax] { top: -14% !important; bottom: auto !important; height: 128% !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-words] .w, [data-wipe], [data-wipe] img { transition: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; scale: 1 !important; }
+    [data-parallax] { translate: none !important; }
+  }
+</style>

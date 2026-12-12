@@ -9,6 +9,7 @@ import '@fontsource/crimson-text/600.css';
 import '@fontsource-variable/source-sans-3';
 import DesignShell from '../../layouts/DesignShell.astro';
 import QuickSearch from '../../components/QuickSearch.astro';
+import Motion from '../../components/Motion.astro';
 import { business, cities, blogPosts, idxUrl } from '../../data/site';
 import { allListings, getFeed, pick, townPhotos, kindLabel, placeLabel } from '../../data/idx-feed';
 
@@ -39,6 +40,7 @@ const stats = [
   { v: '1 office', l: 'Satellite Beach, since 2003' },
 ];
 const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const split = (v: string) => v.match(/^(\D*)(\d+)(.*)$/)?.slice(1) ?? [v, '', ''];
 ---
 
 <DesignShell title="P · Timeless">
@@ -59,11 +61,11 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     <section class="hero">
       <div class="panel">
         <p class="eyebrow">Cocoa · Melbourne · Merritt Island · Palm Bay</p>
-        <h1>Property worth building on.</h1>
+        <h1 data-words>Property worth building on.</h1>
         <p class="lede">Commercial buildings, space and land across Brevard County, from a Satellite Beach brokerage that has worked this coast since 2003.</p>
         <QuickSearch button="Search" />
       </div>
-      <div class="pic">
+      <div class="pic" data-wipe="side">
         {hero && <img src={hero.photo} alt="" fetchpriority="high" referrerpolicy="no-referrer" />}
         {hero && <a class="pictured" href={hero.url}>{kindLabel[hero.kind]} · {hero.address}, {hero.city} · {hero.price}</a>}
       </div>
@@ -71,14 +73,14 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
 
     <section class="intro">
       {arch && (
-        <figure class="arch" data-reveal>
+        <figure class="arch" data-wipe>
           <img src={arch.photo} alt={`${arch.address}, ${arch.city}`} loading="lazy" referrerpolicy="no-referrer" />
           <figcaption><a href={arch.url}>{arch.address}, {arch.city}</a></figcaption>
         </figure>
       )}
       <div>
         <p class="eyebrow">Curri Commercial</p>
-        <h2>Good property is a long game. <em>So are we.</em></h2>
+        <h2 data-words>Good property is a long game. <em>So are we.</em></h2>
         <p>For buyers and sellers, tenants and landlords, we handle commercial real estate the way it should be handled: locally, carefully and with the whole office behind every deal.</p>
         <p>Curri Commercial is a division of Curri Properties and part of Realty World, with sales, leasing, property management and consulting under one roof on South Patrick Drive.</p>
         <div class="btns">
@@ -89,7 +91,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     </section>
 
     <section class="stats">
-      <ul>{stats.map((s) => <li data-reveal><span class="v">{s.v}</span><span class="l">{s.l}</span></li>)}</ul>
+      <ul data-stagger>{stats.map((s) => <li data-reveal><span class="v">{split(s.v)[0]}<span data-count={split(s.v)[1]}>{split(s.v)[1]}</span>{split(s.v)[2]}</span><span class="l">{s.l}</span></li>)}</ul>
     </section>
 
     <section class="listings">
@@ -97,7 +99,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
         <div><p class="eyebrow">Now listed</p><h2>Listed with Curri Commercial</h2></div>
         <a class="line" href={idxUrl('/idx/results/listings')}>All listings</a>
       </div>
-      <ul class="cards">
+      <ul class="cards" data-stagger>
         {listings.map((l) => (
           <li data-reveal>
             <a href={l.url}>
@@ -111,7 +113,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
       </ul>
     </section>
 
-    <section class="paths">
+    <section class="paths" data-stagger>
       {cardBuy && (
         <a class="pcard" href={idxUrl('/i/commercial-for-lease')} data-reveal>
           <img src={cardBuy.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
@@ -140,10 +142,10 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
 
     <section class="where">
       <div class="head">
-        <div><p class="eyebrow">Where we work</p><h2>Four towns, a lot of coastline.</h2></div>
+        <div><p class="eyebrow">Where we work</p><h2 data-words>Four towns, a lot of coastline.</h2></div>
         <a class="line light" href="/brevard-county-commercial-real-estate/">All areas</a>
       </div>
-      <ul>
+      <ul data-stagger>
         {towns.map((t, i) => (
           <li data-reveal>
             <a href={`/${t.slug}-commercial-real-estate/`}>
@@ -158,10 +160,10 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     </section>
 
     <section class="quote">
-      {quoteBg && <img src={quoteBg.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
-      <div data-reveal>
+      {quoteBg && <img src={quoteBg.photo} alt="" loading="lazy" referrerpolicy="no-referrer" data-parallax="y" data-speed="140" />}
+      <div>
         <p class="eyebrow">Our promise</p>
-        <p class="q">Building value in partnership, with every client and on every property.</p>
+        <p class="q" data-words>Building value in partnership, with every client and on every property.</p>
       </div>
     </section>
 
@@ -182,7 +184,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
       <div class="visit-in">
         <div>
           <p class="eyebrow">Come out and see it</p>
-          <h2>Let's walk the property together.</h2>
+          <h2 data-words>Let's walk the property together.</h2>
           <p>Tell us what you're looking for, a first storefront or a parcel to build on, and someone from the office will call you back.</p>
           <a class="tel" href={business.phoneHref}>{business.phone}</a>
         </div>
@@ -205,6 +207,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
       <p class="fine">Listing photos and data courtesy of Space Coast MLS via IDX Broker. Information deemed reliable but not guaranteed.</p>
     </footer>
   </div>
+  <Motion />
 </DesignShell>
 
 <style>

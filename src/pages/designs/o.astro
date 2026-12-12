@@ -7,6 +7,7 @@ import '@fontsource/italiana';
 import '@fontsource-variable/dm-sans';
 import DesignShell from '../../layouts/DesignShell.astro';
 import QuickSearch from '../../components/QuickSearch.astro';
+import Motion from '../../components/Motion.astro';
 import { business, cities, blogPosts, idxUrl } from '../../data/site';
 import { allListings, getFeed, pick, townPhotos, kindLabel, placeLabel } from '../../data/idx-feed';
 
@@ -38,6 +39,7 @@ const stats = [
   { v: '2003', l: 'On the Space Coast since' },
 ];
 const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const split = (v: string) => v.match(/^(\D*)(\d+)(.*)$/)?.slice(1) ?? [v, '', ''];
 ---
 
 <DesignShell title="O · Cinematic">
@@ -67,12 +69,12 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     </section>
 
     <section class="feature">
-      <p class="ghost" aria-hidden="true">On the coast</p>
+      <p class="ghost" aria-hidden="true" data-parallax="x" data-speed="-200">On the coast</p>
       <p class="eyebrow">On the market</p>
-      <h2>Property along the Space Coast</h2>
+      <h2 data-words>Property along the Space Coast</h2>
       {lead && (
-        <a class="lead" href={lead.url} data-reveal>
-          <span class="ph"><img src={lead.photo} alt={`${lead.address}, ${lead.city}`} loading="lazy" referrerpolicy="no-referrer" /><span class="tag">{kindLabel[lead.kind]}</span></span>
+        <a class="lead" href={lead.url}>
+          <span class="ph" data-wipe><img src={lead.photo} alt={`${lead.address}, ${lead.city}`} loading="lazy" referrerpolicy="no-referrer" /><span class="tag">{kindLabel[lead.kind]}</span></span>
           <span class="lead-txt">
             <span class="price">{lead.price}</span>
             <span class="addr">{lead.address}</span>
@@ -81,7 +83,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
           </span>
         </a>
       )}
-      <ul class="grid">
+      <ul class="grid" data-stagger>
         {more.map((l) => (
           <li data-reveal>
             <a href={l.url}>
@@ -98,20 +100,20 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     </section>
 
     <section class="stats">
-      {band && <img src={band.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
-      <ul>{stats.map((s) => <li data-reveal><span class="v">{s.v}</span><span class="l">{s.l}</span></li>)}</ul>
+      {band && <img src={band.photo} alt="" loading="lazy" referrerpolicy="no-referrer" data-parallax="y" data-speed="120" />}
+      <ul data-stagger>{stats.map((s) => <li data-reveal><span class="v">{split(s.v)[0]}<span data-count={split(s.v)[1]}>{split(s.v)[1]}</span>{split(s.v)[2]}</span><span class="l">{s.l}</span></li>)}</ul>
     </section>
 
     <section class="team">
       {team && (
-        <figure data-reveal>
+        <figure data-wipe>
           <img src={team.photo} alt={`${team.address}, ${team.city}`} loading="lazy" referrerpolicy="no-referrer" />
           <figcaption><a href={team.url}>{team.address}, {team.city}</a></figcaption>
         </figure>
       )}
       <div>
         <p class="eyebrow">Meet the office</p>
-        <h2>We sell the building, and everything around it.</h2>
+        <h2 data-words>We sell the building, and everything around it.</h2>
         <p>Curri Commercial is a small Satellite Beach team inside Curri Properties and Realty World. We represent buyers, sellers, tenants and landlords, and manage more than $400 million in assets for owners across Brevard.</p>
         <p>John Curri, Gene Artusa and David Zima cover sales, leasing, management and consulting from one office.</p>
         <div class="btns">
@@ -123,10 +125,10 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
 
     <section class="towns">
       <div class="head">
-        <div><p class="eyebrow">Four addresses</p><h2>Know the town before you know the building.</h2></div>
+        <div><p class="eyebrow">Four addresses</p><h2 data-words>Know the town before you know the building.</h2></div>
         <a class="line" href="/brevard-county-commercial-real-estate/">Every area</a>
       </div>
-      <ul>
+      <ul data-stagger>
         {towns.map((t) => (
           <li data-reveal>
             <a href={`/${t.slug}-commercial-real-estate/`}>
@@ -140,11 +142,11 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     </section>
 
     <section class="line-big">
-      {closer && <img src={closer.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />}
-      <p data-reveal>Building value in partnership, one Brevard property at a time.</p>
+      {closer && <img src={closer.photo} alt="" loading="lazy" referrerpolicy="no-referrer" data-parallax="y" data-speed="160" />}
+      <p data-words>Building value in partnership, one Brevard property at a time.</p>
     </section>
 
-    <section class="tiles">
+    <section class="tiles" data-stagger>
       {tileA && (
         <a class="tile" href={idxUrl('/i/commercial-for-lease')} data-reveal>
           <img src={tileA.photo} alt="" loading="lazy" referrerpolicy="no-referrer" />
@@ -184,7 +186,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
     <section class="visit" id="visit">
       <div>
         <p class="eyebrow">Private showings</p>
-        <h2>Let's see it in person.</h2>
+        <h2 data-words>Let's see it in person.</h2>
         <p>Tell us what you're after, or what you own, and the right person from the office will call you back.</p>
         <a class="tel" href={business.phoneHref}>{business.phone}</a>
       </div>
@@ -205,6 +207,7 @@ const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US',
       <div><h3>Reach us</h3><a href={business.phoneHref}>{business.phone}</a><a href={`mailto:${business.email}`}>{business.email}</a></div>
     </footer>
   </div>
+  <Motion />
 </DesignShell>
 
 <style>
